@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Logo } from '@/components/icons';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
+import CivicLogo from '../../../public/Civic-Logo.png';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -108,36 +109,7 @@ export default function LoginPage() {
           {/* Right: Clean Minimalist Illustration */}
           <div className="hidden md:flex flex-1 items-center justify-center bg-gradient-to-br from-primary/80 to-primary relative">
             <div className="flex flex-col items-center justify-center h-full w-full space-y-8">
-              {/* Simple Modern Illustration */}
-              <svg width="140" height="100" viewBox="0 0 140 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                {/* Monitor/Screen */}
-                <rect x="25" y="25" width="65" height="40" rx="6" fill="#ffffff" stroke="#4f46e5" strokeWidth="3" />
-                <rect x="30" y="30" width="55" height="30" rx="3" fill="#3b82f6" />
-                
-                {/* Monitor Lines */}
-                <rect x="35" y="35" width="45" height="3" rx="1.5" fill="#60a5fa" />
-                <rect x="35" y="42" width="30" height="2" rx="1" fill="#93c5fd" />
-                <rect x="35" y="47" width="35" height="2" rx="1" fill="#93c5fd" />
-                <rect x="35" y="52" width="25" height="2" rx="1" fill="#93c5fd" />
-                
-                {/* Monitor Stand */}
-                <rect x="54" y="65" width="8" height="8" rx="1" fill="#6b7280" />
-                <rect x="45" y="73" width="26" height="4" rx="2" fill="#9ca3af" />
-                
-                {/* Coffee Cup */}
-                <circle cx="15" cy="55" r="8" fill="#ffffff" stroke="#6b7280" strokeWidth="2" />
-                <circle cx="15" cy="53" r="5" fill="#8b5cf6" />
-                <path d="M23 53 C26 53, 26 57, 23 57" fill="none" stroke="#6b7280" strokeWidth="2" />
-                
-                {/* Plant */}
-                <rect x="105" y="60" width="14" height="20" rx="2" fill="#ffffff" stroke="#6b7280" strokeWidth="2" />
-                <rect x="107" y="63" width="10" height="15" rx="1" fill="#fef3c7" />
-                <path d="M112 63 C114 55, 120 55, 122 63" fill="#22c55e" />
-                <path d="M112 63 C110 55, 104 55, 102 63" fill="#22c55e" />
-                <path d="M112 58 C114 50, 120 50, 122 58" fill="#16a34a" />
-              </svg>
-              
-              {/* Welcome Message */}
+              <img src={CivicLogo.src} alt="CiviConnect Logo" className="h-32 w-32 object-contain mb-6 drop-shadow-xl rounded-full border-4 border-white bg-white/80" />
               <div className="text-center">
                 <h3 className="text-white text-xl font-semibold mb-2">Welcome Back!</h3>
                 <p className="text-white/80 text-sm max-w-xs">Sign in to access your admin dashboard and manage your civic platform.</p>
