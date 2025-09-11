@@ -20,8 +20,8 @@ const statusColors: Record<string, string> = {
 
 const statusStyles: Record<IssueStatus, string> = {
   Reported: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 border-blue-400',
-  'In Progress': 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300 border-yellow-400',
-  Resolved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300 border-green-400',
+  'In Progress': 'bg-yellow-50 text-yellow-800 border-2 border-yellow-400',
+  Resolved: 'bg-green-50 text-green-700 border-2 border-green-400',
   Closed: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300 border-gray-400',
 };
 
@@ -95,62 +95,76 @@ export function LiveMap({ issues, loading }: { issues: Issue[]; loading: boolean
   const currentIssue = issues[currentIndex];
 
   return (
-    <div className="space-y-4">
-        <div className="h-80 w-full overflow-hidden rounded-lg">
-            <Map 
-                center={center} 
-                zoom={zoom} 
-                onBoundsChanged={({ center, zoom }) => { 
-                    setCenter(center) 
-                    setZoom(zoom) 
-                }}
-            >
-                {issues.map((issue, index) => (
-                    <Marker
-                        key={issue.id}
-                        width={40}
-                        anchor={[issue.location.lat, issue.location.lng]}
-                        color={statusColors[issue.status] || 'gray'}
-                        onClick={() => setCurrentIndex(index)}
-                    />
-                ))}
-            </Map>
-        </div>
-        
-        <Card className="mt-4">
-            <CardHeader>
-                <CardTitle className="text-lg truncate">
-                    <Link href={`/issues/${currentIssue.id}`} className="hover:underline">
-                        {currentIndex + 1}. {currentIssue.title}
-                    </Link>
-                </CardTitle>
-            </CardHeader>
-            <CardContent className="text-sm text-muted-foreground space-y-1">
-                <div className="flex items-center gap-2">
-                    <MapPin className="h-4 w-4" />
-                    <span>{currentIssue.location.address}</span>
-                </div>
-                 <div className="flex items-center gap-2">
-                    <Badge variant="outline" className={cn(statusStyles[currentIssue.status])}>
-                        {currentIssue.status}
-                    </Badge>
-                    <span>{getCategoryName(currentIssue.category)}</span>
-                 </div>
-            </CardContent>
-            <CardFooter className="flex justify-between">
-                <Button variant="outline" size="sm" onClick={handlePrev}>
-                    <ChevronLeft className="h-4 w-4" />
-                    Prev
-                </Button>
-                <span className="text-sm text-muted-foreground">
-                    {currentIndex + 1} of {issues.length}
-                </span>
-                <Button variant="outline" size="sm" onClick={handleNext}>
-                    Next
-                    <ChevronRight className="h-4 w-4" />
-                </Button>
-            </CardFooter>
+    <div className="space-y-6">
+      {/* Modern glassy map card */}
+      <div className="relative h-96 w-full rounded-2xl overflow-hidden shadow-2xl border border-gray-200 dark:border-gray-700 backdrop-blur-md bg-white/70 dark:bg-slate-900/70">
+        <Map
+          center={center}
+          zoom={zoom}
+          onBoundsChanged={({ center, zoom }) => {
+            setCenter(center);
+            setZoom(zoom);
+          }}
+        >
+          {issues.map((issue, index) => (
+            <Marker
+              key={issue.id}
+              width={index === currentIndex ? 48 : 36}
+              anchor={[issue.location.lat, issue.location.lng]}
+              color={statusColors[issue.status] || 'gray'}
+              onClick={() => setCurrentIndex(index)}
+              style={index === currentIndex ? { filter: 'drop-shadow(0 0 8px #6366f1)', animation: 'bounce 1s infinite' } : {}}
+            />
+          ))}
+        </Map>
+        {/* Floating marker animation */}
+        <style>{`
+          @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+          }
+        `}</style>
+      </div>
+
+      {/* Animated info card */}
+      <div className="transition-all duration-300 ease-in-out">
+        <Card className="mt-2 border-0 shadow-xl bg-gradient-to-br from-white/90 via-blue-50/80 to-blue-100/60 dark:from-slate-900/90 dark:via-slate-800/80 dark:to-slate-900/60">
+          <CardHeader className="pb-2">
+            <CardTitle className="truncate flex items-center gap-2 text-[1.08rem] font-semibold text-gray-800 dark:text-gray-100">
+              <span className="inline-block w-2 h-2 rounded-full bg-gradient-to-tr from-blue-400 via-indigo-400 to-purple-400 animate-pulse" />
+              <Link href={`/issues/${currentIssue.id}`} className="hover:underline">
+                {currentIndex + 1}. {currentIssue.title}
+              </Link>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="text-base text-gray-700 dark:text-gray-200 space-y-2">
+            <div className="flex items-center gap-2 text-[1.08rem] font-medium text-gray-700 dark:text-gray-200">
+              <MapPin className="h-4 w-4 text-blue-500 dark:text-blue-300" />
+              <span>{currentIssue.location.address || <span className="italic text-gray-400">No address</span>}</span>
+            </div>
+            <div className="h-1" />
+            <div className="flex items-center gap-2">
+              <Badge variant="outline" className={cn(statusStyles[currentIssue.status], 'px-4 py-1 rounded-full text-base font-semibold shadow-sm')}>{currentIssue.status}</Badge>
+              <span className="px-3 py-1 rounded-full text-base text-gray-700 dark:text-gray-200 bg-white/60 dark:bg-slate-800/60 shadow-sm border border-gray-200 dark:border-gray-700 tracking-wide capitalize font-medium">
+                {getCategoryName(currentIssue.category)}
+              </span>
+            </div>
+          </CardContent>
+          <CardFooter className="flex justify-between items-center pt-2">
+            <Button variant="ghost" size="sm" onClick={handlePrev} className="flex items-center gap-1 rounded-full border border-gray-200 dark:border-gray-700 hover:bg-blue-50 dark:hover:bg-slate-800/60 transition">
+              <ChevronLeft className="h-4 w-4" />
+              <span className="hidden sm:inline">Prev</span>
+            </Button>
+            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">
+              {currentIndex + 1} of {issues.length}
+            </span>
+            <Button variant="ghost" size="sm" onClick={handleNext} className="flex items-center gap-1 rounded-full border border-gray-200 dark:border-gray-700 hover:bg-blue-50 dark:hover:bg-slate-800/60 transition">
+              <span className="hidden sm:inline">Next</span>
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </CardFooter>
         </Card>
+      </div>
     </div>
   );
 }

@@ -1,6 +1,5 @@
-
-'use client';
-import { useEffect, useState } from 'react';
+"use client";
+import React, { useEffect, useState } from "react";
 import { collection, onSnapshot, query, orderBy, limit } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import {
@@ -29,6 +28,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import type { Issue, IssueStatus, User } from '@/lib/types';
+import type { Department } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { LiveMap } from '@/components/live-map';
 
@@ -41,10 +41,12 @@ const statusStyles: Record<IssueStatus, string> = {
 
 function StatCard({ title, value, icon: Icon, description, isLoading }: { title: string; value: string; icon: React.ElementType; description: string; isLoading: boolean; }) {
   return (
-    <Card>
+    <Card className="backdrop-blur-md bg-white/70 dark:bg-slate-900/70 border border-gray-200 dark:border-gray-700 shadow-xl transition-transform hover:scale-[1.03] hover:shadow-2xl duration-200">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium">{title}</CardTitle>
-        <Icon className="h-4 w-4 text-muted-foreground" />
+        <CardTitle className="text-sm font-semibold text-gray-800 dark:text-gray-100 drop-shadow-sm">{title}</CardTitle>
+        <span className="rounded-full bg-gradient-to-tr from-teal-400 to-blue-400 p-2 shadow-md">
+          <Icon className="h-5 w-5 text-white" />
+        </span>
       </CardHeader>
       <CardContent>
         {isLoading ? (
@@ -54,8 +56,8 @@ function StatCard({ title, value, icon: Icon, description, isLoading }: { title:
           </>
         ) : (
           <>
-            <div className="text-2xl font-bold">{value}</div>
-            <p className="text-xs text-muted-foreground">{description}</p>
+            <div className="text-3xl font-extrabold text-gray-900 dark:text-white drop-shadow-md">{value}</div>
+            <p className="text-xs text-muted-foreground mt-1">{description}</p>
           </>
         )}
       </CardContent>
@@ -63,28 +65,49 @@ function StatCard({ title, value, icon: Icon, description, isLoading }: { title:
   );
 }
 
-function RecentActivity({ activity, users }: { activity: Issue, users: User[] }) {
-    const getDepartmentName = (deptId: string | undefined) => {
-        if (!deptId) return 'Unassigned';
-        // This is a placeholder. You'd fetch department names from your DB.
-        return deptId.replace('dept-', 'Department ');
-    }
+function RecentActivity({ activity, users, departments }: { activity: Issue, users: User[], departments: Department[] }) {
+  const getDepartmentName = (deptId: string | undefined) => {
+    if (!deptId) return 'Unassigned';
+    const dept = departments.find((d) => d.id === deptId);
+    return dept ? dept.name : 'Unknown';
+  };
 
   return (
-    <TableRow>
-      <TableCell>
-        <div className="font-medium">
-          <Link href={`/issues/${activity.id}`} className="hover:underline">{activity.title}</Link>
+    <TableRow className="transition-colors hover:bg-teal-50/40 dark:hover:bg-slate-800/40 border-b border-gray-100 dark:border-gray-800">
+      <TableCell className="py-4 px-6 align-middle pl-8">
+        <div className="flex flex-col gap-1">
+          <div className="font-semibold text-gray-900 dark:text-white text-base leading-tight">
+            <Link href={`/issues/${activity.id}`} className="hover:underline hover:text-teal-700 dark:hover:text-teal-300 transition-colors duration-150">{activity.title}</Link>
+          </div>
+          <div className="text-xs text-muted-foreground">ID: {activity.id}</div>
         </div>
-        <div className="text-sm text-muted-foreground">ID: {activity.id}</div>
       </TableCell>
-      <TableCell>
-        <Badge variant="outline" className={cn(statusStyles[activity.status])}>
-          {activity.status}
-        </Badge>
+      <TableCell className="py-4 px-6 align-middle">
+        <div className="flex justify-center">
+          <Badge
+            variant="outline"
+            className={cn(
+              'inline-flex items-center justify-center rounded-full px-3 py-1 text-sm font-semibold border-2 min-w-[80px]',
+              activity.status === 'Reported' && 'bg-blue-50 border-blue-300 text-blue-700',
+              activity.status === 'In Progress' && 'bg-yellow-50 border-yellow-300 text-yellow-700',
+              activity.status === 'Resolved' && 'bg-green-50 border-green-300 text-green-700',
+              activity.status === 'Closed' && 'bg-gray-100 border-gray-300 text-gray-700'
+            )}
+          >
+            {activity.status}
+          </Badge>
+        </div>
       </TableCell>
-      <TableCell className="hidden md:table-cell">{activity.updatedAt ? new Date(activity.updatedAt).toLocaleDateString() : 'N/A'}</TableCell>
-      <TableCell className="hidden md:table-cell">{getDepartmentName(activity.assignedTo?.departmentId)}</TableCell>
+      <TableCell className="hidden md:table-cell py-4 px-9 align-middle text-left">
+        <div className="text-gray-700 dark:text-gray-200 text-sm font-medium">
+          {activity.updatedAt ? new Date(activity.updatedAt).toLocaleDateString() : 'N/A'}
+        </div>
+      </TableCell>
+      <TableCell className="hidden md:table-cell py-4 px-6 align-middle text-left">
+        <div className="text-gray-700 dark:text-gray-200 text-sm font-medium">
+          {getDepartmentName(activity.assignedTo?.departmentId)}
+        </div>
+      </TableCell>
     </TableRow>
   );
 }
@@ -93,6 +116,7 @@ export default function DashboardPage() {
   const [allIssues, setAllIssues] = useState<Issue[]>([]);
   const [recentIssues, setRecentIssues] = useState<Issue[]>([]);
   const [users, setUsers] = useState<User[]>([]);
+  const [departments, setDepartments] = useState<Department[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -104,7 +128,7 @@ export default function DashboardPage() {
     });
 
     // Listener for recent issues for the activity table
-    const recentIssuesQuery = query(collection(db, 'reports'), orderBy('createdAt', 'desc'), limit(5));
+    const recentIssuesQuery = query(collection(db, 'reports'), orderBy('createdAt', 'desc'), limit(8));
     const recentIssuesUnsubscribe = onSnapshot(recentIssuesQuery, (snapshot) => {
       const issuesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Issue));
       setRecentIssues(issuesData);
@@ -115,10 +139,16 @@ export default function DashboardPage() {
       setUsers(usersData);
     });
 
+    const departmentsUnsubscribe = onSnapshot(collection(db, 'departments'), (snapshot) => {
+      const departmentsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Department));
+      setDepartments(departmentsData);
+    });
+
     return () => {
       allIssuesUnsubscribe();
       recentIssuesUnsubscribe();
       usersUnsubscribe();
+      departmentsUnsubscribe();
     };
   }, []);
 
@@ -130,52 +160,58 @@ export default function DashboardPage() {
   const mapIssues = allIssues.filter(issue => issue.location?.lat && issue.location?.lng);
 
   return (
-    <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
-      <div className="flex items-center justify-between space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+    <div className="flex-1 space-y-6 p-4 md:p-8 pt-6 bg-gradient-to-br from-blue-50 via-white to-teal-50 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 min-h-screen">
+      <div className="flex items-center justify-between">
+        <h1 className="text-4xl font-extrabold tracking-tight text-gray-900 dark:text-white drop-shadow-lg">Dashboard</h1>
       </div>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         <StatCard title="Total Issues" value={totalIssues.toString()} icon={Activity} description="All time reported issues" isLoading={loading} />
         <StatCard title="Resolved" value={resolvedIssues.toString()} icon={CheckCircle2} description={totalIssues > 0 ? `${Math.round(resolvedIssues/totalIssues*100)}% resolved` : "0% resolved"} isLoading={loading} />
         <StatCard title="In Progress" value={pendingIssues.toString()} icon={Clock} description="Currently being addressed" isLoading={loading} />
         <StatCard title="New Reports" value={newIssues.toString()} icon={AlertCircle} description="Awaiting assignment" isLoading={loading} />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-7">
-        <Card className="lg:col-span-4">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-7">
+        <Card className="lg:col-span-4 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border border-gray-200 dark:border-gray-700 shadow-2xl rounded-2xl overflow-hidden">
           <CardHeader>
-            <CardTitle>Recent Activity</CardTitle>
-            <CardDescription>An overview of the latest issue updates.</CardDescription>
+            <CardTitle className="text-2xl font-extrabold text-gray-900 dark:text-white tracking-tight">Recent Activity</CardTitle>
+            <CardDescription className="text-gray-500 dark:text-gray-400">An overview of the latest issue updates.</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-0">
             {loading ? (
-                <div className="space-y-4">
+                <div className="space-y-4 p-6">
                     <Skeleton className="h-10 w-full" />
                     <Skeleton className="h-10 w-full" />
                     <Skeleton className="h-10 w-full" />
                 </div>
             ) : (
-                <Table>
-                <TableHeader>
-                    <TableRow>
-                    <TableHead>Issue</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="hidden md:table-cell">Last Updated</TableHead>
-                    <TableHead className="hidden md:table-cell">Department</TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    {recentIssues.map(issue => <RecentActivity key={issue.id} activity={issue} users={users} />)}
-                </TableBody>
-                </Table>
+                <div className="overflow-x-auto">
+                  <Table className="min-w-full">
+                    <TableHeader className="bg-gradient-to-r from-white via-blue-50 to-teal-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
+                      <TableRow className="border-b border-gray-200 dark:border-gray-700">
+                        <TableHead className="text-base font-bold text-gray-700 dark:text-gray-200 py-4 px-6 text-left pl-8">Issue</TableHead>
+                        <TableHead className="text-base font-bold text-gray-700 dark:text-gray-200 py-4 px-6 text-center">Status</TableHead>
+                        <TableHead className="hidden md:table-cell text-base font-bold text-gray-700 dark:text-gray-200 py-4 px-6 text-left">Last Updated</TableHead>
+                        <TableHead className="hidden md:table-cell text-base font-bold text-gray-700 dark:text-gray-200 py-4 px-6 text-left">Department</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {recentIssues.map((issue, idx) => (
+                        <React.Fragment key={issue.id}>
+                          <RecentActivity activity={issue} users={users} departments={departments} />
+                        </React.Fragment>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
             )}
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-3">
+        <Card className="lg:col-span-3 backdrop-blur-md bg-white/80 dark:bg-slate-900/80 border border-gray-200 dark:border-gray-700 shadow-xl hover:shadow-2xl transition-shadow duration-200">
           <CardHeader>
-            <CardTitle>Live Issue Map</CardTitle>
-            <CardDescription>Real-time locations of reported issues.</CardDescription>
+            <CardTitle className="text-xl font-bold text-gray-800 dark:text-gray-100">Live Issue Map</CardTitle>
+            <CardDescription className="text-gray-500 dark:text-gray-400">Real-time locations of reported issues.</CardDescription>
           </CardHeader>
           <CardContent>
             <LiveMap issues={mapIssues} loading={loading} />

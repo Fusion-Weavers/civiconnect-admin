@@ -44,7 +44,7 @@ const statusStyles: Record<IssueStatus, string> = {
   Closed: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300 border-gray-400',
 };
 
-const allCategories: IssueCategory[] = ['publicWorks', 'utilities', 'parksAndRec', 'publicSafety', 'codeEnforcement', 'other'];
+const allCategories: IssueCategory[] = ['PublicWorks', 'Utilities', 'ParksAndRec', 'PublicSafety', 'CodeEnforcement', 'Other'];
 const allStatuses: IssueStatus[] = ['Reported', 'In Progress', 'Resolved', 'Closed'];
 
 export default function IssuesPage() {

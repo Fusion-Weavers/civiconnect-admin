@@ -1,4 +1,4 @@
-# **App Name**: Civitas Insights
+# **App Name**: CiviConnect
 
 ## Core Features:
 
