@@ -19,9 +19,9 @@ const statusColors: Record<string, string> = {
 };
 
 const statusStyles: Record<IssueStatus, string> = {
-  Reported: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 border-blue-400',
-  'In Progress': 'bg-yellow-50 text-yellow-800 border-2 border-yellow-400',
-  Resolved: 'bg-green-50 text-green-700 border-2 border-green-400',
+  Reported: 'bg-blue-50 text-blue-800 border-2 dark:bg-blue-900/30 dark:text-blue-300 border-blue-400',
+  'In Progress': 'bg-yellow-50 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300 border-2 border-yellow-400',
+  Resolved: 'bg-green-50 text-green-800 border-2 dark:bg-green-900/30 dark:text-green-300 border-green-400',
   Closed: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300 border-gray-400',
 };
 
@@ -40,7 +40,6 @@ export function LiveMap({ issues, loading }: { issues: Issue[]; loading: boolean
   const [currentIndex, setCurrentIndex] = useState(0);
   const [center, setCenter] = useState<[number, number]>([34.0522, -118.2437]); // Default to LA
   const [zoom, setZoom] = useState(11);
-  const [hue, setHue] = useState(0)
 
   useEffect(() => {
     if (issues.length > 0) {
@@ -105,6 +104,8 @@ export function LiveMap({ issues, loading }: { issues: Issue[]; loading: boolean
             setCenter(center);
             setZoom(zoom);
           }}
+          attribution={false}
+          metaWheelZoom={false}
         >
           {issues.map((issue, index) => (
             <Marker
@@ -113,17 +114,9 @@ export function LiveMap({ issues, loading }: { issues: Issue[]; loading: boolean
               anchor={[issue.location.lat, issue.location.lng]}
               color={statusColors[issue.status] || 'gray'}
               onClick={() => setCurrentIndex(index)}
-              style={index === currentIndex ? { filter: 'drop-shadow(0 0 8px #6366f1)', animation: 'bounce 1s infinite' } : {}}
             />
           ))}
         </Map>
-        {/* Floating marker animation */}
-        <style>{`
-          @keyframes bounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
-          }
-        `}</style>
       </div>
 
       {/* Animated info card */}
@@ -131,7 +124,6 @@ export function LiveMap({ issues, loading }: { issues: Issue[]; loading: boolean
         <Card className="mt-2 border-0 shadow-xl bg-gradient-to-br from-white/90 via-blue-50/80 to-blue-100/60 dark:from-slate-900/90 dark:via-slate-800/80 dark:to-slate-900/60">
           <CardHeader className="pb-2">
             <CardTitle className="truncate flex items-center gap-2 text-[1.08rem] font-semibold text-gray-800 dark:text-gray-100">
-              <span className="inline-block w-2 h-2 rounded-full bg-gradient-to-tr from-blue-400 via-indigo-400 to-purple-400 animate-pulse" />
               <Link href={`/issues/${currentIssue.id}`} className="hover:underline">
                 {currentIndex + 1}. {currentIssue.title}
               </Link>
@@ -144,8 +136,8 @@ export function LiveMap({ issues, loading }: { issues: Issue[]; loading: boolean
             </div>
             <div className="h-1" />
             <div className="flex items-center gap-2">
-              <Badge variant="outline" className={cn(statusStyles[currentIssue.status], 'px-4 py-1 rounded-full text-base font-semibold shadow-sm')}>{currentIssue.status}</Badge>
-              <span className="px-3 py-1 rounded-full text-base text-gray-700 dark:text-gray-200 bg-white/60 dark:bg-slate-800/60 shadow-sm border border-gray-200 dark:border-gray-700 tracking-wide capitalize font-medium">
+              <Badge variant="outline" className={cn(statusStyles[currentIssue.status], 'px-4 py-2 rounded-full text-base font-semibold text-sm shadow-sm')}>{currentIssue.status}</Badge>
+              <span className="px-3 py-2 rounded-full text-base text-gray-700 dark:text-gray-200 bg-white/60 dark:bg-slate-800/60 shadow-sm border border-gray-200 dark:border-gray-700 tracking-wide capitalize font-medium">
                 {getCategoryName(currentIssue.category)}
               </span>
             </div>

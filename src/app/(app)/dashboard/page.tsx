@@ -41,7 +41,7 @@ const statusStyles: Record<IssueStatus, string> = {
 
 function StatCard({ title, value, icon: Icon, description, isLoading }: { title: string; value: string; icon: React.ElementType; description: string; isLoading: boolean; }) {
   return (
-    <Card className="backdrop-blur-md bg-white/70 dark:bg-slate-900/70 border border-gray-200 dark:border-gray-700 shadow-xl transition-transform hover:scale-[1.03] hover:shadow-2xl duration-200">
+  <Card className="backdrop-blur-md bg-white/70 dark:bg-slate-900/70 border border-gray-200 dark:border-gray-700 shadow-xl transition-transform hover:scale-[1.03] hover:shadow-2xl duration-200 rounded-2xl">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-sm font-semibold text-gray-800 dark:text-gray-100 drop-shadow-sm">{title}</CardTitle>
         <span className="rounded-full bg-gradient-to-tr from-teal-400 to-blue-400 p-2 shadow-md">
@@ -87,10 +87,10 @@ function RecentActivity({ activity, users, departments }: { activity: Issue, use
           <Badge
             variant="outline"
             className={cn(
-              'inline-flex items-center justify-center rounded-full px-3 py-1 text-sm font-semibold border-2 min-w-[80px]',
-              activity.status === 'Reported' && 'bg-blue-50 border-blue-300 text-blue-700',
-              activity.status === 'In Progress' && 'bg-yellow-50 border-yellow-300 text-yellow-700',
-              activity.status === 'Resolved' && 'bg-green-50 border-green-300 text-green-700',
+              'inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold border-2 min-w-[80px]',
+              activity.status === 'Reported' && 'bg-blue-50 text-blue-800 border-2 dark:bg-blue-900/30 dark:text-blue-300 border-blue-400',
+              activity.status === 'In Progress' && 'bg-yellow-50 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300 border-2 border-yellow-400',
+              activity.status === 'Resolved' && 'bg-green-50 text-green-800 border-2 dark:bg-green-900/30 dark:text-green-300 border-green-400',
               activity.status === 'Closed' && 'bg-gray-100 border-gray-300 text-gray-700'
             )}
           >
@@ -207,8 +207,7 @@ export default function DashboardPage() {
             )}
           </CardContent>
         </Card>
-
-        <Card className="lg:col-span-3 backdrop-blur-md bg-white/80 dark:bg-slate-900/80 border border-gray-200 dark:border-gray-700 shadow-xl hover:shadow-2xl transition-shadow duration-200">
+        <Card className="lg:col-span-3 backdrop-blur-md bg-white/80 dark:bg-slate-900/80 border border-gray-200 dark:border-gray-700 shadow-xl hover:shadow-2xl transition-shadow duration-200  rounded-2xl overflow-hidden">
           <CardHeader>
             <CardTitle className="text-xl font-bold text-gray-800 dark:text-gray-100">Live Issue Map</CardTitle>
             <CardDescription className="text-gray-500 dark:text-gray-400">Real-time locations of reported issues.</CardDescription>

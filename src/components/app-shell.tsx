@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { useTheme } from './theme-provider';
 import CivicLogo from '../../public/Civic-Logo.png';
 import { Button } from './ui/button';
 import {
@@ -108,6 +109,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     router.push('/login');
   };
 
+  const { theme, toggleTheme } = useTheme();
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40">
       <header className="sticky top-0 flex h-16 items-center justify-between border-b border-gray-200 dark:border-gray-800 bg-white/70 dark:bg-slate-900/80 backdrop-blur-md shadow-md z-50 px-4 md:px-6">
@@ -170,9 +172,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               key={item.href}
               href={item.href}
               className={cn(
-                'transition-colors hover:text-teal-600 duration-150 px-2 py-1 rounded-md',
+                'relative transition-colors hover:text-teal-400 duration-150 px-2 py-1',
                 pathname.startsWith(item.href)
-                  ? 'text-teal-700 dark:text-teal-300 font-semibold bg-teal-50 dark:bg-teal-900/30'
+                  ? 'text-teal-400 dark:text-teal-300 font-semibold bg-transparent after:content-["\"] after:absolute after:left-1/2 after:-translate-x-1/2 after:w-1/2 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-gradient-to-r after:from-teal-400 after:to-blue-400 after:transition-all after:duration-300'
                   : 'text-muted-foreground'
               )}
             >
@@ -180,9 +182,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
           ))}
         </nav>
-
-        {/* Right side: User Menu */}
         <div className="flex items-center gap-4 md:gap-2 lg:gap-4">
+          <button
+            onClick={toggleTheme}
+            className="rounded-full p-2 transition-colors hover:bg-gray-200 dark:hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-400"
+            aria-label="Toggle dark mode"
+          >
+            {theme === 'dark' ? (
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6 text-yellow-400">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v1.5m0 15V21m8.485-8.485h-1.5m-13.97 0h-1.5m15.364 6.364l-1.06-1.06m-10.607 0l-1.06 1.06m12.728-12.728l-1.06 1.06m-10.607 0l-1.06-1.06M16.24 7.76a6 6 0 11-8.48 8.48 6 6 0 018.48-8.48z" />
+              </svg>
+            ) : (
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6 text-gray-700 dark:text-gray-200">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M21.752 15.002A9.718 9.718 0 0112 21.75c-5.385 0-9.75-4.365-9.75-9.75 0-4.136 2.664-7.626 6.398-9.093a.75.75 0 01.985.978A7.501 7.501 0 0019.5 12a7.48 7.48 0 00-2.285-5.322.75.75 0 01.978-.985A9.718 9.718 0 0121.752 15.002z" />
+              </svg>
+            )}
+          </button>
           <UserMenu user={user} loading={loading} role={role} onLogout={handleLogout} />
         </div>
       </header>
@@ -190,3 +205,4 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
+
