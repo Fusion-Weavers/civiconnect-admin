@@ -137,7 +137,7 @@ export function LiveMap({ issues, loading }: { issues: Issue[]; loading: boolean
             <div className="h-1" />
             <div className="flex items-center gap-2">
               <Badge variant="outline" className={cn(statusStyles[currentIssue.status], 'px-4 py-2 rounded-full text-base font-semibold text-sm shadow-sm')}>{currentIssue.status}</Badge>
-              <span className="px-3 py-2 rounded-full text-base text-gray-700 dark:text-gray-200 bg-white/60 dark:bg-slate-800/60 shadow-sm border border-gray-200 dark:border-gray-700 tracking-wide capitalize font-medium">
+              <span className="px-3 py-2 rounded-full text-base text-gray-700 text-sm dark:text-gray-200 bg-white/60 dark:bg-slate-800/60 shadow-sm border border-gray-200 dark:border-gray-700 tracking-wide capitalize font-medium">
                 {getCategoryName(currentIssue.category)}
               </span>
             </div>
