@@ -62,40 +62,48 @@ export default function RegisterPage() {
       <div className="relative z-10 flex items-center justify-center min-h-screen">
         <div className="flex w-full max-w-4xl min-h-[500px] bg-white rounded-2xl shadow-2xl overflow-hidden">
           {/* Left: Register Form */}
-          <div className="flex-1 flex flex-col justify-center px-12 py-16 min-w-[400px]">
-            <div className="mb-8 flex gap-8 border-b border-gray-200 pb-2">
-              <Link href="/login" className="font-semibold border-b-2 pb-2 border-transparent text-gray-400 transition-all duration-150">
-                Login
-              </Link>
-              <span className="text-primary font-semibold border-b-2 border-primary pb-2">Sign up</span>
-            </div>
-            <form onSubmit={handleRegister} className="space-y-5">
-              <div className="space-y-2">
-                <Label htmlFor="name">Name</Label>
-                <Input id="name" type="text" placeholder="John Doe" required value={name} onChange={(e) => setName(e.target.value)} />
+          <div className="flex-1 flex flex-col justify-center px-12 py-16 min-w-[400px] relative">
+            {loading && (
+              <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-white/80 rounded-2xl">
+                <Loader2 className="h-8 w-8 text-primary animate-spin mb-2" />
+                <span className="text-primary font-semibold">Registering...</span>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" placeholder="admin@civitas.gov" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            )}
+            <div className={loading ? 'pointer-events-none opacity-60' : ''}>
+              <div className="mb-8 flex gap-8 border-b border-gray-200 pb-2">
+                <Link href="/login" className="font-semibold border-b-2 pb-2 border-transparent text-gray-400 transition-all duration-150">
+                  Login
+                </Link>
+                <span className="text-primary font-semibold border-b-2 border-primary pb-2">Sign up</span>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
-                <Input id="password" type="password" placeholder="••••••••" required value={password} onChange={(e) => setPassword(e.target.value)} />
+              <form onSubmit={handleRegister} className="space-y-5">
+                <div className="space-y-2">
+                  <Label htmlFor="name">Name</Label>
+                  <Input id="name" type="text" placeholder="John Doe" required value={name} onChange={(e) => setName(e.target.value)} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="email">Email</Label>
+                  <Input id="email" type="email" placeholder="admin@civitas.gov" required value={email} onChange={(e) => setEmail(e.target.value)} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="password">Password</Label>
+                  <Input id="password" type="password" placeholder="••••••••" required value={password} onChange={(e) => setPassword(e.target.value)} />
+                </div>
+                <Button
+                  type="submit"
+                  className="w-full bg-primary hover:bg-primary/90 text-white rounded-xl py-4 text-base font-semibold shadow-lg hover:shadow-xl transition-all duration-200 mt-6"
+                  disabled={loading}
+                >
+                  {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Register
+                </Button>
+              </form>
+              <div className="mt-4 text-center text-sm">
+                Already have an account?{' '}
+                <Link href="/login" className="underline">
+                  Login
+                </Link>
               </div>
-              <Button
-                type="submit"
-                className="w-full bg-primary hover:bg-primary/90 text-white rounded-xl py-4 text-base font-semibold shadow-lg hover:shadow-xl transition-all duration-200 mt-6"
-                disabled={loading}
-              >
-                {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Register
-              </Button>
-            </form>
-            <div className="mt-4 text-center text-sm">
-              Already have an account?{' '}
-              <Link href="/login" className="underline">
-                Login
-              </Link>
             </div>
           </div>
           {/* Right: Illustration and Welcome */}
