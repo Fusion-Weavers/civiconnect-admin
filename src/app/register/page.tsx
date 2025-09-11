@@ -101,7 +101,7 @@ export default function RegisterPage() {
           {/* Right: Illustration and Welcome */}
           <div className="hidden md:flex flex-1 items-center justify-center bg-gradient-to-br from-primary/80 to-primary relative">
             <div className="flex flex-col items-center justify-center h-full w-full space-y-8">
-              <img src={CivicLogo.src} alt="CiviConnect Logo" className="h-32 w-32 object-contain mb-6 drop-shadow-xl rounded-full border-4 border-white bg-white/80" />
+              <img src={CivicLogo.src} alt="CiviConnect Logo" className="h-40 w-40 object-contain mb-6 drop-shadow-xl rounded-full border-4 border-white bg-white/80" />
               <div className="text-center">
                 <h3 className="text-white text-xl font-semibold mb-2">Welcome!</h3>
                 <p className="text-white/80 text-sm max-w-xs">
