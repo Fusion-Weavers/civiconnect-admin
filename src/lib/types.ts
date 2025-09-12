@@ -18,7 +18,7 @@ export type Department = {
 };
 
 export type IssueStatus = 'Reported' | 'In Progress' | 'Resolved' | 'Closed' | string;
-export type IssueCategory = 'publicWorks' | 'utilities' | 'parksAndRec' | 'publicSafety' | 'codeEnforcement' | 'other' | string;
+export type IssueCategory = 'PublicWorks' | 'Utilities' | 'ParksAndRec' | 'PublicSafety' | 'CodeEnforcement' | 'Other' | string;
 
 export type AdminNote = {
     id: string;

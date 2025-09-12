@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -6,7 +5,7 @@ import { collection, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Bar, BarChart, CartesianGrid, Pie, PieChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis, Legend } from 'recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ChartContainer, ChartTooltipContent, ChartConfig } from '@/components/ui/chart';
+import { ChartContainer, ChartConfig } from '@/components/ui/chart';
 import type { Issue, IssueCategory, IssueStatus } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -15,31 +14,32 @@ const allCategories: IssueCategory[] = ['publicWorks', 'utilities', 'parksAndRec
 const chartConfig = {
   issues: {
     label: 'Issues',
+    color: '#6B7280',
   },
   publicWorks: {
-    label: 'PW',
-    color: 'hsl(var(--chart-1))',
+    label: 'Public Works',
+    color: '#3B82F6', // Blue
   },
   utilities: {
-    label: 'UT',
-    color: 'hsl(var(--chart-2))',
+    label: 'Utilities',
+    color: '#10B981', // Emerald
   },
   parksAndRec: {
-    label: 'PR',
-    color: 'hsl(var(--chart-3))',
+    label: 'Parks & Recreation',
+    color: '#F59E0B', // Amber
   },
   publicSafety: {
-    label: 'PS',
-    color: 'hsl(var(--chart-4))',
+    label: 'Public Safety',
+    color: '#EF4444', // Red
   },
   codeEnforcement: {
-    label: 'CE',
-    color: 'hsl(var(--chart-5))',
+    label: 'Code Enforcement',
+    color: '#8B5CF6', // Violet
   },
   other: {
-    label: 'OT',
-    color: 'hsl(var(--muted))',
-  }
+    label: 'Other',
+    color: '#EC4899', // Pink
+  },
 } satisfies ChartConfig;
 
 
@@ -95,82 +95,106 @@ export default function AnalyticsPage() {
   }, {} as Record<IssueStatus, number>);
 
   const statusChartData = Object.entries(issuesByStatus).map(([name, value]) => ({ name, value }));
-  const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))', 'hsl(var(--chart-5))'];
+  
+  // Define specific colors for each status
+  const statusColors: Record<string, string> = {
+    'resolved': '#10B981', // Green - for Resolved
+    'reported': '#3B82F6', // Blue - for Reported  
+    'closed': '#EF4444',   // Red - for Closed
+    'in progress': '#F59E0B'   // Orange - for in progress/other status
+  };
 
   return (
-    <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
-      <div className="flex items-center justify-between space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">Analytics</h1>
+    <div className="flex-1 space-y-6 p-4 md:p-8 pt-6 bg-gradient-to-br from-blue-50 via-white to-teal-50 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 min-h-screen">
+      <div className="flex items-center justify-between">
+        <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">Analytics</h1>
       </div>
 
       {loading ? (
-        <div className="grid gap-4 md:grid-cols-1 lg:grid-cols-2">
-            <Card>
+        <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2">
+            <Card className="backdrop-blur-md bg-white/80 dark:bg-slate-900/80 border border-gray-200 dark:border-gray-700 shadow-xl hover:shadow-2xl transition-shadow duration-200">
                 <CardHeader>
                     <Skeleton className="h-6 w-1/2" />
                     <Skeleton className="h-4 w-3/4" />
                 </CardHeader>
                 <CardContent>
-                    <Skeleton className="h-80 w-full" />
+                    <Skeleton className="h-80 w-full rounded-lg" />
                 </CardContent>
             </Card>
-            <Card>
+            <Card className="backdrop-blur-md bg-white/80 dark:bg-slate-900/80 border border-gray-200 dark:border-gray-700 shadow-xl hover:shadow-2xl transition-shadow duration-200">
                 <CardHeader>
                     <Skeleton className="h-6 w-1/2" />
                     <Skeleton className="h-4 w-3/4" />
                 </CardHeader>
                 <CardContent>
-                    <Skeleton className="h-80 w-full" />
+                    <Skeleton className="h-80 w-full rounded-lg" />
                 </CardContent>
             </Card>
         </div>
       ) : (
-      <div className="grid gap-4 md:grid-cols-1 lg:grid-cols-2">
-        <Card>
+      <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2">
+        <Card className="backdrop-blur-md bg-white/80 dark:bg-slate-900/80 border border-gray-200 dark:border-gray-700 shadow-xl hover:shadow-2xl transition-shadow duration-200 rounded-2xl">
           <CardHeader>
-            <CardTitle>Issues by Category</CardTitle>
-            <CardDescription>Distribution of reported issues across different categories.</CardDescription>
+            <CardTitle className="text-xl font-bold text-gray-800 dark:text-gray-100">Issues by Category</CardTitle>
+            <CardDescription className="text-gray-500 dark:text-gray-400">Distribution of reported issues across different categories.</CardDescription>
           </CardHeader>
           <CardContent>
             <ChartContainer config={chartConfig} className="h-80 w-full">
               <ResponsiveContainer>
                 <BarChart data={categoryChartData} margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="key" tickFormatter={(value) => chartConfig[value as keyof typeof chartConfig]?.label || value} />
-                  <YAxis allowDecimals={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
+                  <XAxis 
+                    dataKey="key" 
+                    tickFormatter={(value) => chartConfig[value as keyof typeof chartConfig]?.label || value}
+                    tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                  />
+                  <YAxis 
+                    allowDecimals={false} 
+                    tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                  />
                   <Tooltip
-                    content={<ChartTooltipContent formatter={(value, name, props) => {
-                        const { payload } = props;
+                    content={({ active, payload, label }) => {
+                      if (active && payload && payload.length) {
                         return (
-                          <div>
-                            <div className="font-medium">{payload.name}</div>
-                            <div className="text-muted-foreground">{`${value} issues`}</div>
+                          <div className="bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl p-3">
+                            <p className="font-medium text-gray-900 dark:text-gray-100">
+                              {chartConfig[label as keyof typeof chartConfig]?.label || label}
+                            </p>
+                            <p className="text-sm text-gray-600 dark:text-gray-400">
+                              Issues: <span className="font-semibold">{payload[0].value}</span>
+                            </p>
                           </div>
                         );
-                      }}
-                      labelFormatter={() => ''}
-                    />}
-                    cursor={{ fill: 'hsl(var(--accent) / 0.2)' }}
+                      }
+                      return null;
+                    }}
+                    cursor={false}
                   />
-                  <Bar dataKey="issues" radius={[4, 4, 0, 0]}>
-                    {categoryChartData.map((entry) => (
-                        <Cell key={`cell-${entry.key}`} fill={chartConfig[entry.key as keyof typeof chartConfig]?.color} />
-                    ))}
+                  <Bar dataKey="issues" radius={[12, 12, 0, 0]} fill="url(#barGradient)">
+          {categoryChartData.map((entry) => (
+            <Cell key={`cell-${entry.key}`} fill={chartConfig[entry.key as keyof typeof chartConfig]?.color || '#cccccc'} />
+          ))}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </ChartContainer>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="backdrop-blur-md bg-white/80 dark:bg-slate-900/80 border border-gray-200 dark:border-gray-700 shadow-xl hover:shadow-2xl transition-shadow duration-200 rounded-2xl">
           <CardHeader>
-            <CardTitle>Issue Status Overview</CardTitle>
-            <CardDescription>Current status of all reported issues.</CardDescription>
+            <CardTitle className="text-xl font-bold text-gray-800 dark:text-gray-100">Issue Status Overview</CardTitle>
+            <CardDescription className="text-gray-500 dark:text-gray-400">Current status of all reported issues.</CardDescription>
           </CardHeader>
           <CardContent>
             <ChartContainer config={{}} className="h-80 w-full">
               <ResponsiveContainer>
                 <PieChart>
+                  <defs>
+                    <linearGradient id="pieGradient1" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="hsl(var(--chart-1))" />
+                      <stop offset="100%" stopColor="hsl(var(--chart-2))" />
+                    </linearGradient>
+                  </defs>
                   <Pie
                     data={statusChartData}
                     cx="50%"
@@ -180,13 +204,39 @@ export default function AnalyticsPage() {
                     outerRadius={100}
                     fill="#8884d8"
                     dataKey="value"
+                    stroke="rgba(255,255,255,0.2)"
+                    strokeWidth={2}
                   >
                     {statusChartData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                      <Cell 
+                        key={`cell-${index}`} 
+                        fill={statusColors[entry.name.toLowerCase()] || statusColors['in progress']} 
+                      />
                     ))}
                   </Pie>
-                  <Tooltip content={<ChartTooltipContent />} />
-                  <Legend />
+                  <Tooltip 
+                    content={({ active, payload }) => {
+                      if (active && payload && payload.length) {
+                        return (
+                          <div className="bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl p-3">
+                            <p className="font-medium text-gray-900 dark:text-gray-100">
+                              {payload[0].name}
+                            </p>
+                            <p className="text-sm text-gray-600 dark:text-gray-400">
+                              Count: <span className="font-semibold">{payload[0].value}</span>
+                            </p>
+                          </div>
+                        );
+                      }
+                      return null;
+                    }}
+                  />
+                  <Legend 
+                    wrapperStyle={{
+                      paddingTop: '20px'
+                    }}
+                    iconType="circle"
+                  />
                 </PieChart>
               </ResponsiveContainer>
             </ChartContainer>
