@@ -37,6 +37,7 @@ import {
 import type { Issue, Department, AdminNote, IssueEvent, User as AppUser, VerifyReportOutput, IssueCategory } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
+import { Map, Marker } from "pigeon-maps";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
@@ -370,7 +371,6 @@ export default function IssueDetailsClient({ issueId }: { issueId: string }) {
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-4 lg:grid-cols-3">
         {/* Main Content - Optimized Layout */}
         <div className="xl:col-span-3 lg:col-span-2 space-y-4">
-          {/* Top Row: Issue Details and Status */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* Issue Details */}
             <Card className="backdrop-blur-md bg-white/70 dark:bg-slate-900/70 border border-gray-200 dark:border-gray-700 shadow-xl transition-transform hover:scale-[1.01] hover:shadow-2xl duration-200 rounded-2xl">
@@ -400,107 +400,96 @@ export default function IssueDetailsClient({ issueId }: { issueId: string }) {
                     <p className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed">{issue.description}</p>
                   </div>
                 </div>
-                
-                <div>
-                  <h4 className="font-medium mb-2 text-gray-900 dark:text-white">Location</h4>
-                  <div className="bg-gray-50/50 dark:bg-slate-800/30 rounded-lg p-3 border border-gray-200/50 dark:border-gray-600/50">
-                    <p className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300"><MapPin className="h-4 w-4 text-teal-500" /> {issue.location?.address || 'Not specified'}</p>
-                  </div>
-                </div>
               </CardContent>
             </Card>
 
             {/* AI Verdict */}
             <AIVerdictCard issue={issue} />
-          </div>
 
-          {/* Images Section - Full Width */}
-          <Card className="backdrop-blur-md bg-white/70 dark:bg-slate-900/70 border border-gray-200 dark:border-gray-700 shadow-xl transition-transform hover:scale-[1.01] hover:shadow-2xl duration-200 rounded-2xl">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base font-medium text-gray-900 dark:text-white">Images</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
-                {(issue.images && issue.images.length > 0) ? (
-                  issue.images.map((img, index) => (
-                    <Dialog key={index}>
-                      <DialogTrigger asChild>
-                        <div className="group relative overflow-hidden rounded-lg border border-gray-200 dark:border-gray-600 shadow-md hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] cursor-pointer">
-                          <div className="aspect-square bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-700 dark:to-gray-800">
-                            <Image
-                              src={img}
-                              alt={`Issue image ${index + 1}`}
-                              width={200}
-                              height={200}
-                              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
-                            />
-                          </div>
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                          <div className="absolute bottom-1 left-1 right-1 text-white text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                            Image {index + 1}
-                          </div>
-                        </div>
-                      </DialogTrigger>
-                      <DialogContent className="flex items-center justify-center bg-white dark:bg-slate-900 border-0 shadow-2xl max-w-5xl w-full min-h-[60vh] p-6">
-                        <div className="flex flex-col items-center justify-center w-full space-y-4">
-                          <div className="relative w-full max-w-[1100px] max-h-[70vh] aspect-video overflow-hidden rounded-xl">
-                            <Image
-                              src={img}
-                              alt={`Issue image ${index + 1}`}
-                              fill
-                              className="object-contain"
-                              style={{ objectFit: 'contain' }}
-                              priority
-                            />
-                          </div>
-                          <div className="text-gray-700 dark:text-gray-200 text-sm text-center font-normal">Image {index + 1}</div>
-                        </div>
-                      </DialogContent>
-                    </Dialog>
-                  ))
-                ) : (
-                  <div className="col-span-full text-center p-8 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-slate-800 dark:to-slate-700 rounded-lg border border-gray-200 dark:border-gray-600 shadow-inner">
-                    <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-gradient-to-br from-gray-200 to-gray-300 dark:from-gray-600 dark:to-gray-700 flex items-center justify-center">
-                      <svg className="w-6 h-6 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                      </svg>
-                    </div>
-                    <p className="text-sm text-gray-500 dark:text-gray-400 font-normal">No images provided</p>
+            {/* Location */}
+            <Card className="backdrop-blur-md bg-white/70 dark:bg-slate-900/70 border border-gray-200 dark:border-gray-700 shadow-xl transition-transform hover:scale-[1.01] hover:shadow-2xl duration-200 rounded-2xl">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base font-medium text-gray-900 dark:text-white">Location</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300"><MapPin className="h-4 w-4 text-teal-500" /> {issue.location?.address || 'Not specified'}</p>
+                {issue.location?.lat && issue.location?.lng && (
+                  <div className="h-80 w-full rounded-lg overflow-hidden border dark:border-gray-600 mt-2">
+                    <Map 
+                      center={[issue.location.lat, issue.location.lng]} 
+                      zoom={15}
+                      attribution={false}
+                      metaWheelZoom={false}
+                    >
+                      <Marker 
+                        anchor={[issue.location.lat, issue.location.lng]} 
+                        color={'hsl(var(--chart-2))'}
+                        width={48}
+                      />
+                    </Map>
                   </div>
                 )}
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
 
-          {/* Internal Notes - Compact */}
-          <Card className="backdrop-blur-md bg-white/70 dark:bg-slate-900/70 border border-gray-200 dark:border-gray-700 shadow-xl transition-transform hover:scale-[1.01] hover:shadow-2xl duration-200 rounded-2xl">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base font-medium text-gray-900 dark:text-white">Internal Notes</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {(issue.internalNotes ?? []).length > 0 ? (
-                <div className="space-y-3 max-h-48 overflow-y-auto scrollbar-hide">
-                  {(issue.internalNotes ?? [])
-                    .slice()
-                    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-                    .map((note) => (
-                      <div key={note.id} className="bg-gradient-to-r from-blue-50/50 to-teal-50/50 dark:from-slate-800/50 dark:to-slate-700/50 rounded-lg p-3 border border-blue-200/30 dark:border-slate-600/30 backdrop-blur-sm">
-                        <p className="text-sm text-gray-800 dark:text-gray-200 leading-relaxed mb-2">{note.note}</p>
-                        <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-                          <div className="h-1 w-1 rounded-full bg-gray-400"></div>
-                          <span>{new Date(note.createdAt).toLocaleString()}</span>
-                        </div>
+            {/* Images Section */}
+            <Card className="backdrop-blur-md bg-white/70 dark:bg-slate-900/70 border border-gray-200 dark:border-gray-700 shadow-xl transition-transform hover:scale-[1.01] hover:shadow-2xl duration-200 rounded-2xl">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base font-medium text-gray-900 dark:text-white">Images</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                  {(issue.images && issue.images.length > 0) ? (
+                    issue.images.map((img, index) => (
+                      <Dialog key={index}>
+                        <DialogTrigger asChild>
+                          <div className="group relative overflow-hidden rounded-lg border border-gray-200 dark:border-gray-600 shadow-md hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] cursor-pointer">
+                            <div className="aspect-square bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-700 dark:to-gray-800">
+                              <Image
+                                src={img}
+                                alt={`Issue image ${index + 1}`}
+                                width={200}
+                                height={200}
+                                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+                              />
+                            </div>
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                            <div className="absolute bottom-1 left-1 right-1 text-white text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                              Image {index + 1}
+                            </div>
+                          </div>
+                        </DialogTrigger>
+                        <DialogContent className="flex items-center justify-center bg-white dark:bg-slate-900 border-0 shadow-2xl max-w-5xl w-full min-h-[60vh] p-6">
+                          <div className="flex flex-col items-center justify-center w-full space-y-4">
+                            <div className="relative w-full max-w-[1100px] max-h-[70vh] aspect-video overflow-hidden rounded-xl">
+                              <Image
+                                src={img}
+                                alt={`Issue image ${index + 1}`}
+                                fill
+                                className="object-contain"
+                                style={{ objectFit: 'contain' }}
+                                priority
+                              />
+                            </div>
+                            <div className="text-gray-700 dark:text-gray-200 text-sm text-center font-normal">Image {index + 1}</div>
+                          </div>
+                        </DialogContent>
+                      </Dialog>
+                    ))
+                  ) : (
+                    <div className="col-span-full text-center p-8 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-slate-800 dark:to-slate-700 rounded-lg border border-gray-200 dark:border-gray-600 shadow-inner">
+                      <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-gradient-to-br from-gray-200 to-gray-300 dark:from-gray-600 dark:to-gray-700 flex items-center justify-center">
+                        <svg className="w-6 h-6 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
                       </div>
-                    ))}
+                      <p className="text-sm text-gray-500 dark:text-gray-400 font-normal">No images provided</p>
+                    </div>
+                  )}
                 </div>
-              ) : (
-                <div className="text-center py-6">
-                  <FilePen className="w-8 h-8 mx-auto mb-2 text-gray-400 dark:text-gray-500" />
-                  <p className="text-sm text-gray-500 dark:text-gray-400">No internal notes yet</p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          </div>
         </div>
 
         {/* Compact Sidebar */}
@@ -669,6 +658,36 @@ export default function IssueDetailsClient({ issueId }: { issueId: string }) {
                 <div className="text-center py-6">
                   <Clock className="w-8 h-8 mx-auto mb-2 text-gray-400 dark:text-gray-500" />
                   <p className="text-xs text-gray-500 dark:text-gray-400">No events recorded</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Internal Notes - Compact */}
+          <Card className="backdrop-blur-md bg-white/70 dark:bg-slate-900/70 border border-gray-200 dark:border-gray-700 shadow-xl transition-transform hover:scale-[1.01] hover:shadow-2xl duration-200 rounded-2xl">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base font-medium text-gray-900 dark:text-white">Internal Notes</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {(issue.internalNotes ?? []).length > 0 ? (
+                <div className="space-y-3 max-h-48 overflow-y-auto scrollbar-hide">
+                  {(issue.internalNotes ?? [])
+                    .slice()
+                    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+                    .map((note) => (
+                      <div key={note.id} className="bg-gradient-to-r from-blue-50/50 to-teal-50/50 dark:from-slate-800/50 dark:to-slate-700/50 rounded-lg p-3 border border-blue-200/30 dark:border-slate-600/30 backdrop-blur-sm">
+                        <p className="text-sm text-gray-800 dark:text-gray-200 leading-relaxed mb-2">{note.note}</p>
+                        <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                          <div className="h-1 w-1 rounded-full bg-gray-400"></div>
+                          <span>{new Date(note.createdAt).toLocaleString()}</span>
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              ) : (
+                <div className="text-center py-6">
+                  <FilePen className="w-8 h-8 mx-auto mb-2 text-gray-400 dark:text-gray-500" />
+                  <p className="text-sm text-gray-500 dark:text-gray-400">No internal notes yet</p>
                 </div>
               )}
             </CardContent>
