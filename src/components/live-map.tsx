@@ -12,10 +12,10 @@ import { Badge } from './ui/badge';
 import { cn } from '@/lib/utils';
 
 const statusColors: Record<string, string> = {
-    Reported: 'hsl(var(--chart-2))',
-    'In Progress': 'hsl(var(--chart-4))',
-    Resolved: 'hsl(var(--chart-3))',
-    Closed: 'hsl(var(--muted))',
+  Reported: 'hsl(var(--chart-2))',
+  'In Progress': 'hsl(var(--chart-4))',
+  Resolved: 'hsl(var(--chart-3))',
+  Closed: 'hsl(var(--muted))',
 };
 
 const statusStyles: Record<IssueStatus, string> = {
@@ -26,13 +26,13 @@ const statusStyles: Record<IssueStatus, string> = {
 };
 
 const getCategoryName = (category: any): IssueCategory => {
-    if (typeof category === 'string') {
-      return category;
-    }
-    if (typeof category === 'object' && category !== null && category.main) {
-      return category.main;
-    }
-    return 'other';
+  if (typeof category === 'string') {
+    return category;
+  }
+  if (typeof category === 'object' && category !== null && category.main) {
+    return category.main;
+  }
+  return 'other';
 };
 
 
@@ -72,25 +72,25 @@ export function LiveMap({ issues, loading }: { issues: Issue[]; loading: boolean
 
   if (loading) {
     return (
-        <div className="relative h-96 w-full">
-            <Skeleton className="h-full w-full rounded-lg" />
-            <div className="absolute inset-0 flex items-center justify-center bg-black/10">
-                <p className="text-white text-lg font-semibold">Loading Map...</p>
-            </div>
+      <div className="relative h-96 w-full">
+        <Skeleton className="h-full w-full rounded-lg" />
+        <div className="absolute inset-0 flex items-center justify-center bg-black/10">
+          <p className="text-white text-lg font-semibold">Loading Map...</p>
         </div>
+      </div>
     )
   }
 
   if (issues.length === 0) {
     return (
-        <div className="relative h-96 w-full bg-muted rounded-lg flex flex-col items-center justify-center text-center">
-             <MapPin className="h-12 w-12 text-muted-foreground mb-4" />
-             <h3 className="font-semibold">No Issues to Display</h3>
-             <p className="text-sm text-muted-foreground">There are currently no issues with location data to show on the map.</p>
-        </div>
+      <div className="relative h-96 w-full bg-muted rounded-lg flex flex-col items-center justify-center text-center">
+        <MapPin className="h-12 w-12 text-muted-foreground mb-4" />
+        <h3 className="font-semibold">No Issues to Display</h3>
+        <p className="text-sm text-muted-foreground">There are currently no issues with location data to show on the map.</p>
+      </div>
     )
   }
-  
+
   const currentIssue = issues[currentIndex];
 
   return (
@@ -136,8 +136,8 @@ export function LiveMap({ issues, loading }: { issues: Issue[]; loading: boolean
             </div>
             <div className="h-1" />
             <div className="flex items-center gap-2">
-              <Badge variant="outline" className={cn(statusStyles[currentIssue.status], 'px-4 py-2 rounded-full text-base font-semibold text-sm shadow-sm')}>{currentIssue.status}</Badge>
-              <span className="px-3 py-2 rounded-full text-base text-gray-700 text-sm dark:text-gray-200 bg-white/60 dark:bg-slate-800/60 shadow-sm border border-gray-200 dark:border-gray-700 tracking-wide capitalize font-medium">
+              <Badge variant="outline" className={cn(statusStyles[currentIssue.status], 'px-4 py-2 rounded-full text-base font-semibold shadow-sm')}>{currentIssue.status}</Badge>
+              <span className="px-3 py-2 rounded-full text-base text-gray-700 dark:text-gray-200 bg-white/60 dark:bg-slate-800/60 shadow-sm border border-gray-200 dark:border-gray-700 tracking-wide capitalize font-medium">
                 {getCategoryName(currentIssue.category)}
               </span>
             </div>

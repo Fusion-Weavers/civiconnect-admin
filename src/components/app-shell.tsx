@@ -37,7 +37,6 @@ const navItems = [
   { href: '/issues', icon: FileText, label: 'Issues' },
   { href: '/departments', icon: Building, label: 'Departments' },
   { href: '/analytics', icon: BarChart2, label: 'Analytics' },
-  { href: '/settings', icon: Settings, label: 'Settings' },
 ];
 
 function UserMenu({
@@ -81,9 +80,11 @@ function UserMenu({
       <DropdownMenuContent align="end">
         <DropdownMenuLabel>My Account</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem>
-          <Settings className="mr-2 h-4 w-4" />
-          <span>Settings</span>
+        <DropdownMenuItem asChild>
+          <Link href="/settings">
+            <Settings className="mr-2 h-4 w-4" />
+            <span>Settings</span>
+          </Link>
         </DropdownMenuItem>
         <DropdownMenuItem>
           <Users className="mr-2 h-4 w-4" />
