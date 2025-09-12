@@ -35,6 +35,26 @@ import {
 } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { CircleCheckIcon, CircleChevronDownIcon, CircleChevronUpIcon, CircleExclamationIcon } from '@/components/icons';
+
+// Use the same priority-to-icon mapping as in issue-details-client
+const getPriorityIcon = (priority: any) => {
+  const p = (priority ?? 'Medium').toString().toLowerCase();
+  switch (p) {
+    case 'low':
+      return { Icon: CircleCheckIcon, color: 'text-green-500', label: 'Low' };
+    case 'medium':
+      return { Icon: CircleChevronDownIcon, color: 'text-yellow-500', label: 'Medium' };
+    case 'high':
+      return { Icon: CircleChevronUpIcon, color: 'text-orange-500', label: 'High' };
+    case 'emergency':
+    case 'critical':
+      return { Icon: CircleExclamationIcon, color: 'text-red-500', label: 'Critical' };
+    default:
+      return { Icon: CircleExclamationIcon, color: 'text-gray-500', label: p.charAt(0).toUpperCase() + p.slice(1) };
+  }
+};
 
 const statusStyles: Record<IssueStatus, string> = {
   Reported: 'bg-blue-50 text-blue-800 border-2 dark:bg-blue-900/30 dark:text-blue-300 border-blue-400 py-3 px-6 text-sm font-medium',
@@ -245,6 +265,7 @@ export default function IssuesPage() {
                     <Skeleton className="h-12 w-full rounded-xl bg-gradient-to-r from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-600" />
                 </div>
             ) : (
+                <TooltipProvider>
                 <Table>
                 <TableHeader className="bg-gradient-to-r from-white via-blue-50 to-teal-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 sticky top-0 z-10">
                     <TableRow className="border-b-2 border-gray-200 dark:border-gray-700">
@@ -261,6 +282,7 @@ export default function IssuesPage() {
                           aria-label="Select all issues"
                         />
                       </TableHead>
+                      <TableHead className="w-16 py-5 px-2 text-center h-16 text-base font-bold text-gray-800 dark:text-gray-100 uppercase tracking-wider">Priority</TableHead>
                       <TableHead className="text-base font-bold text-gray-800 dark:text-gray-100 py-5 px-6 w-24 text-center uppercase tracking-wider h-16">ID</TableHead>
                       <TableHead className="text-base font-bold text-gray-800 dark:text-gray-100 py-5 px-6 w-48 text-center uppercase tracking-wider h-16">Title</TableHead>
                       <TableHead className="text-base font-bold text-gray-800 dark:text-gray-100 py-5 px-6 w-60 text-center uppercase tracking-wider h-16">Location</TableHead>
@@ -286,6 +308,23 @@ export default function IssuesPage() {
                             aria-label={`Select issue ${issue.id}`}
                             className="transition-transform group-hover:scale-110"
                           />
+                        </TableCell>
+                        <TableCell className="w-16 py-4 px-2 text-center h-14" onClick={e => e.stopPropagation()}>
+                          {(() => {
+                            const { Icon, color, label } = getPriorityIcon(issue.priority);
+                            return (
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <span aria-label={`Priority: ${label}`} className="inline-flex items-center justify-center">
+                                    <Icon className={cn('h-8 w-8', color)} />
+                                  </span>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  Priority: {label}
+                                </TooltipContent>
+                              </Tooltip>
+                            );
+                          })()}
                         </TableCell>
                         <TableCell className="font-semibold py-4 px-6 text-gray-900 dark:text-gray-100 w-24 text-center text-base h-14">
                           {issue.id}
@@ -313,6 +352,7 @@ export default function IssuesPage() {
                     ))}
                 </TableBody>
                 </Table>
+                </TooltipProvider>
             )}
           </div>
         </CardContent>

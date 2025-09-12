@@ -87,7 +87,7 @@ function RecentActivity({ activity, users, departments }: { activity: Issue, use
           <Badge
             variant="outline"
             className={cn(
-              'inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold border-2 min-w-[80px]',
+              'inline-flex items-center justify-center rounded-full px-4 py-3 text-sm font-semibold border-2 min-w-[110px] whitespace-nowrap',
               activity.status === 'Reported' && 'bg-blue-50 text-blue-800 border-2 dark:bg-blue-900/30 dark:text-blue-300 border-blue-400',
               activity.status === 'In Progress' && 'bg-yellow-50 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300 border-2 border-yellow-400',
               activity.status === 'Resolved' && 'bg-green-50 text-green-800 border-2 dark:bg-green-900/30 dark:text-green-300 border-green-400',
@@ -128,7 +128,7 @@ export default function DashboardPage() {
     });
 
     // Listener for recent issues for the activity table
-    const recentIssuesQuery = query(collection(db, 'reports'), orderBy('createdAt', 'desc'), limit(8));
+    const recentIssuesQuery = query(collection(db, 'reports'), orderBy('createdAt', 'desc'), limit(7));
     const recentIssuesUnsubscribe = onSnapshot(recentIssuesQuery, (snapshot) => {
       const issuesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Issue));
       setRecentIssues(issuesData);
