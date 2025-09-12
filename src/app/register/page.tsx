@@ -59,8 +59,8 @@ export default function RegisterPage() {
       {/* Decorative background circles */}
       <div className="absolute left-[-10vw] top-[-10vw] w-[40vw] h-[40vw] bg-[#b2e0db]/30 rounded-full z-0" />
       <div className="absolute right-[-15vw] bottom-[-10vw] w-[50vw] h-[50vw] bg-[#b2e0db]/40 rounded-full z-0" />
-      <div className="relative z-10 flex items-center justify-center min-h-screen">
-        <div className="flex w-full max-w-4xl min-h-[500px] bg-white rounded-2xl shadow-2xl overflow-hidden">
+      <div className="relative z-10 flex items-center justify-center min-h-screen p-4">
+        <div className="flex w-full max-w-5xl min-h-[600px] bg-white rounded-2xl shadow-2xl overflow-hidden">
           {/* Left: Register Form */}
           <div className="flex-1 flex flex-col justify-center px-12 py-16 min-w-[400px] relative">
             {loading && (
@@ -69,39 +69,68 @@ export default function RegisterPage() {
                 <span className="text-primary font-semibold">Registering...</span>
               </div>
             )}
-            <div className={loading ? 'pointer-events-none opacity-60' : ''}>
-              <div className="mb-8 flex gap-8 border-b border-gray-200 pb-2">
-                <Link href="/login" className="font-semibold border-b-2 pb-2 border-transparent text-gray-400 transition-all duration-150">
+            <div className={`space-y-6 ${loading ? 'pointer-events-none opacity-60' : ''}`}>
+              <div className="mb-10 flex gap-1 bg-gray-100 p-1 rounded-xl">
+                <Link 
+                  href="/login" 
+                  className="flex-1 text-center py-3 px-6 text-sm font-semibold text-gray-500 hover:text-gray-700 rounded-lg transition-all duration-200"
+                >
                   Login
                 </Link>
-                <span className="text-primary font-semibold border-b-2 border-primary pb-2">Sign up</span>
+                <span className="flex-1 text-center py-3 px-6 text-sm font-semibold text-white bg-primary rounded-lg shadow-sm">
+                  Sign up
+                </span>
               </div>
-              <form onSubmit={handleRegister} className="space-y-5">
-                <div className="space-y-2">
-                  <Label htmlFor="name">Name</Label>
-                  <Input id="name" type="text" placeholder="John Doe" required value={name} onChange={(e) => setName(e.target.value)} />
+              <form onSubmit={handleRegister} className="space-y-6">
+                <div className="space-y-3">
+                  <Label htmlFor="name" className="text-sm font-semibold text-gray-800">Full Name</Label>
+                  <Input 
+                    id="name" 
+                    type="text" 
+                    placeholder="Enter your full name" 
+                    required 
+                    value={name} 
+                    onChange={(e) => setName(e.target.value)}
+                    className="h-12 px-4 text-base border-2 border-gray-200 rounded-xl bg-gray-50/50 text-gray-900 placeholder-gray-400 focus:bg-white focus:border-primary focus:ring-0 focus:shadow-lg transition-all duration-300 hover:border-gray-300"
+                  />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
-                  <Input id="email" type="email" placeholder="admin@civitas.gov" required value={email} onChange={(e) => setEmail(e.target.value)} />
+                <div className="space-y-3">
+                  <Label htmlFor="email" className="text-sm font-semibold text-gray-800">Email Address</Label>
+                  <Input 
+                    id="email" 
+                    type="email" 
+                    placeholder="Enter your email address" 
+                    required 
+                    value={email} 
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="h-12 px-4 text-base border-2 border-gray-200 rounded-xl bg-gray-50/50 text-gray-900 placeholder-gray-400 focus:bg-white focus:border-primary focus:ring-0 focus:shadow-lg transition-all duration-300 hover:border-gray-300"
+                  />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="password">Password</Label>
-                  <Input id="password" type="password" placeholder="••••••••" required value={password} onChange={(e) => setPassword(e.target.value)} />
+                <div className="space-y-3">
+                  <Label htmlFor="password" className="text-sm font-semibold text-gray-800">Password</Label>
+                  <Input 
+                    id="password" 
+                    type="password" 
+                    placeholder="Create a secure password" 
+                    required 
+                    value={password} 
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="h-12 px-4 text-base border-2 border-gray-200 rounded-xl bg-gray-50/50 text-gray-900 placeholder-gray-400 focus:bg-white focus:border-primary focus:ring-0 focus:shadow-lg transition-all duration-300 hover:border-gray-300"
+                  />
                 </div>
                 <Button
                   type="submit"
-                  className="w-full bg-primary hover:bg-primary/90 text-white rounded-xl py-4 text-base font-semibold shadow-lg hover:shadow-xl transition-all duration-200 mt-6"
+                  className="w-full h-12 bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-white rounded-xl text-base font-semibold shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-200 mt-8"
                   disabled={loading}
                 >
                   {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Register
+                  Create Account
                 </Button>
               </form>
-              <div className="mt-4 text-center text-sm">
-                Already have an account?{' '}
-                <Link href="/login" className="underline">
-                  Login
+              <div className="mt-8 text-center">
+                <span className="text-sm text-gray-500">Already have an account? </span>
+                <Link href="/login" className="text-sm font-semibold text-primary hover:text-primary/80 transition-colors duration-200">
+                  Sign in here
                 </Link>
               </div>
             </div>
