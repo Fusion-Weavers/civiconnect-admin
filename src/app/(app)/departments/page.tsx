@@ -269,7 +269,7 @@ function AddOfficerDialog() {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline">
+        <Button variant="outline" className="border-2 border-teal-200 dark:border-teal-700 bg-white/80 dark:bg-slate-800/80 hover:border-teal-400 dark:hover:border-teal-400 hover:bg-gradient-to-r hover:from-teal-50 hover:to-blue-50 dark:hover:from-teal-900/30 dark:hover:to-blue-900/30 text-teal-700 dark:text-teal-300 hover:text-teal-800 dark:hover:text-teal-200 transition-all duration-200 font-semibold shadow-md hover:shadow-lg transform hover:scale-105">
           <UserPlus className="mr-2 h-4 w-4" /> Add Officer
         </Button>
       </DialogTrigger>
@@ -494,111 +494,41 @@ export default function DepartmentsPage() {
   const potentialHeads = users.filter(u => u.role === 'dept_head' || u.role === 'super_admin');
 
   return (
-    <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
-      <div className="flex items-center justify-between space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">Departments</h1>
-        <div className="flex items-center gap-2">
-          <AddOfficerDialog />
-          <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-            <DialogTrigger asChild>
-              <Button>
-                <PlusCircle className="mr-2 h-4 w-4" /> Add Department
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
-              <DialogHeader>
-                <DialogTitle>Add New Department</DialogTitle>
-                <DialogDescription>
-                  Fill in the details below to create a new department.
-                </DialogDescription>
-              </DialogHeader>
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onAddDepartment)} className="space-y-4">
-                  <FormField
-                    control={form.control}
-                    name="name"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Department Name</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g. Public Works" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="headId"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Department Head</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select a user to lead the department" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {potentialHeads.map(user => (
-                              <SelectItem key={user.id} value={user.id}>
-                                {user.name} ({user.email})
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <DialogFooter>
-                    <DialogClose asChild>
-                      <Button type="button" variant="outline">Cancel</Button>
-                    </DialogClose>
-                    <Button type="submit" disabled={isSubmitting}>
-                      {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                      Create Department
-                    </Button>
-                  </DialogFooter>
-                </form>
-              </Form>
-            </DialogContent>
-          </Dialog>
-        </div>
-      </div>
+    <div className="flex-1 space-y-6 p-4 md:p-8 pt-6 bg-gradient-to-br from-blue-50 via-white to-teal-50 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 min-h-screen">
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card>
+      <div className="grid gap-6 md:grid-cols-2">
+        <Card className="backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border border-gray-200 dark:border-gray-700 shadow-2xl rounded-2xl overflow-hidden transition-transform hover:scale-[1.02] hover:shadow-2xl duration-200">
           <CardHeader>
-            <CardTitle>Department List</CardTitle>
-            <CardDescription>Manage city departments and their staff.</CardDescription>
+            <CardTitle className="text-2xl font-extrabold text-gray-900 dark:text-white tracking-tight">Department List</CardTitle>
+            <CardDescription className="text-gray-500 dark:text-gray-400">Manage city departments and their staff.</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-0">
             {loading ? (
-                 <div className="space-y-4">
+                 <div className="space-y-4 p-6">
                     <Skeleton className="h-12 w-full" />
                     <Skeleton className="h-12 w-full" />
                     <Skeleton className="h-12 w-full" />
                 </div>
             ) : (
-                <Table>
-                <TableHeader>
-                    <TableRow>
-                    <TableHead>Department</TableHead>
-                    <TableHead>Head</TableHead>
-                    <TableHead>Officers</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                <div className="overflow-x-auto">
+                <Table className="min-w-full table-fixed">
+                <TableHeader className="bg-gradient-to-r from-white via-blue-50 to-teal-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
+                    <TableRow className="border-b border-gray-200 dark:border-gray-700">
+                    <TableHead className="text-base font-bold text-gray-700 dark:text-gray-200 py-4 px-6 text-left w-1/4">Department</TableHead>
+                    <TableHead className="text-base font-bold text-gray-700 dark:text-gray-200 py-4 px-6 text-center w-1/4">Head</TableHead>
+                    <TableHead className="text-base font-bold text-gray-700 dark:text-gray-200 py-4 px-6 text-center w-1/6">Officers</TableHead>
+                    <TableHead className="text-base font-bold text-gray-700 dark:text-gray-200 py-4 px-6 text-center w-1/4">Actions</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
                     {departments.map((dept) => {
                     const head = users.find((u) => u.id === dept.headId);
                     return (
-                        <TableRow key={dept.id}>
-                        <TableCell className="font-medium">{dept.name}</TableCell>
-                        <TableCell>{head ? head.name : 'N/A'}</TableCell>
-                        <TableCell>{dept.officerIds?.length || 0}</TableCell>
-                        <TableCell className="text-right">
+                        <TableRow key={dept.id} className="transition-colors hover:bg-teal-50/40 dark:hover:bg-slate-800/40 border-b border-gray-100 dark:border-gray-800">
+                        <TableCell className="py-4 px-6 align-middle font-semibold text-gray-900 dark:text-white text-left w-1/4">{dept.name}</TableCell>
+                        <TableCell className="py-4 px-6 align-middle text-gray-700 dark:text-gray-200 text-center w-1/4">{head ? head.name : 'N/A'}</TableCell>
+                        <TableCell className="py-4 px-6 align-middle text-gray-700 dark:text-gray-200 text-center w-1/6">{dept.officerIds?.length || 0}</TableCell>
+                        <TableCell className="py-4 px-6 align-middle text-center w-1/4">
                            <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                     <Button variant="ghost" className="h-8 w-8 p-0">
@@ -652,15 +582,88 @@ export default function DepartmentsPage() {
                     })}
                 </TableBody>
                 </Table>
+                </div>
             )}
           </CardContent>
         </Card>
-        <Card>
+        <Card className="backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border border-gray-200 dark:border-gray-700 shadow-2xl rounded-2xl overflow-hidden transition-transform hover:scale-[1.02] hover:shadow-2xl duration-200">
           <CardHeader>
-            <CardTitle>Officers</CardTitle>
-            <CardDescription>All field officers and department heads.</CardDescription>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="text-2xl font-extrabold text-gray-900 dark:text-white tracking-tight">Officers</CardTitle>
+                <CardDescription className="text-gray-500 dark:text-gray-400">All field officers and department heads.</CardDescription>
+              </div>
+              <div className="flex items-center gap-3">
+                <AddOfficerDialog />
+                <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button className="bg-gradient-to-r from-teal-500 to-blue-600 hover:from-teal-600 hover:to-blue-700 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105">
+                      <PlusCircle className="mr-2 h-4 w-4" /> Add Department
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-[425px]">
+                    <DialogHeader>
+                      <DialogTitle>Add New Department</DialogTitle>
+                      <DialogDescription>
+                        Fill in the details below to create a new department.
+                      </DialogDescription>
+                    </DialogHeader>
+                    <Form {...form}>
+                      <form onSubmit={form.handleSubmit(onAddDepartment)} className="space-y-4">
+                        <FormField
+                          control={form.control}
+                          name="name"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Department Name</FormLabel>
+                              <FormControl>
+                                <Input placeholder="e.g. Public Works" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="headId"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Department Head</FormLabel>
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="Select a user to lead the department" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  {potentialHeads.map(user => (
+                                    <SelectItem key={user.id} value={user.id}>
+                                      {user.name} ({user.email})
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <DialogFooter>
+                          <DialogClose asChild>
+                            <Button type="button" variant="outline">Cancel</Button>
+                          </DialogClose>
+                          <Button type="submit" disabled={isSubmitting}>
+                            {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                            Create Department
+                          </Button>
+                        </DialogFooter>
+                      </form>
+                    </Form>
+                  </DialogContent>
+                </Dialog>
+              </div>
+            </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-4">
              {loading ? (
                 <div className="space-y-4">
                     <Skeleton className="h-12 w-full" />
@@ -668,21 +671,23 @@ export default function DepartmentsPage() {
                     <Skeleton className="h-12 w-full" />
                 </div>
              ) : (
-                <div className="space-y-4">
+                <div className="space-y-6 p-2">
                 {users
                     .filter(u => u.role === 'dept_head' || u.role === 'field_officer')
                     .map((user) => (
-                    <div key={user.id} className="flex items-center">
-                        <Avatar className="h-9 w-9">
+                    <div key={user.id} className="flex items-center p-4 rounded-xl bg-white/50 dark:bg-slate-800/50 border border-gray-100 dark:border-gray-700 hover:bg-white/80 dark:hover:bg-slate-800/80 transition-colors duration-200">
+                        <Avatar className="h-12 w-12 border-2 border-white shadow-md">
                         <AvatarImage src={user.avatarUrl} alt={user.name} />
-                        <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                        <AvatarFallback className="bg-gradient-to-br from-teal-400 to-blue-500 text-white font-semibold">{user.name.charAt(0)}</AvatarFallback>
                         </Avatar>
-                        <div className="ml-4 space-y-1">
-                        <p className="text-sm font-medium leading-none">{user.name}</p>
-                        <p className="text-sm text-muted-foreground">{user.email}</p>
+                        <div className="ml-4 space-y-1 flex-1">
+                        <p className="text-base font-semibold leading-none text-gray-900 dark:text-white">{user.name}</p>
+                        <p className="text-sm text-gray-500 dark:text-gray-400">{user.email}</p>
                         </div>
-                        <div className="ml-auto font-medium text-sm">
+                        <div className="ml-auto">
+                        <span className="inline-flex items-center rounded-full bg-gradient-to-r from-teal-50 to-blue-50 dark:from-teal-900/30 dark:to-blue-900/30 px-3 py-1 text-sm font-medium text-gray-700 dark:text-gray-200 border border-teal-200 dark:border-teal-700">
                         {departments.find(d => d.id === user.departmentId)?.name || 'Unassigned'}
+                        </span>
                         </div>
                     </div>
                 ))}
