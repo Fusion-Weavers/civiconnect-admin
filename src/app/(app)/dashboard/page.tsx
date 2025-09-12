@@ -128,7 +128,7 @@ export default function DashboardPage() {
     });
 
     // Listener for recent issues for the activity table
-    const recentIssuesQuery = query(collection(db, 'reports'), orderBy('createdAt', 'desc'), limit(7));
+    const recentIssuesQuery = query(collection(db, 'reports'), orderBy('createdAt', 'desc'), limit(9));
     const recentIssuesUnsubscribe = onSnapshot(recentIssuesQuery, (snapshot) => {
       const issuesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Issue));
       setRecentIssues(issuesData);
