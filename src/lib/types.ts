@@ -15,6 +15,7 @@ export type Department = {
   name: string;
   headId: string;
   officerIds: string[];
+  order?: number;
 };
 
 export type IssueStatus = 'Reported' | 'In Progress' | 'Resolved' | 'Closed' | string;

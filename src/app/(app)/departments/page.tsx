@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { collection, onSnapshot, addDoc, doc, updateDoc, setDoc, deleteDoc, writeBatch } from 'firebase/firestore';
+import { collection, onSnapshot, addDoc, doc, updateDoc, setDoc, deleteDoc, writeBatch, query, orderBy, getDocs, where } from 'firebase/firestore';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { db, auth as firebaseAuth } from '@/lib/firebase';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -355,26 +355,164 @@ export default function DepartmentsPage() {
   });
 
   useEffect(() => {
-    const deptsUnsubscribe = onSnapshot(collection(db, 'departments'), (snapshot) => {
-      const deptsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Department));
-      setDepartments(deptsData);
-       if (users.length > 0 || deptsData.length > 0) setLoading(false);
-    });
+    const seedAndFetchData = async () => {
+      setLoading(true);
+      
+      // Seed departments with order
+      const defaultDepartments = [
+        { name: "Public Works", order: 1 },
+        { name: "Utilities", order: 2 },
+        { name: "Parks & Rec", order: 3 },
+        { name: "Public Safety", order: 4 },
+        { name: "Code Enforcement", order: 5 },
+        { name: "Other", order: 6 },
+      ];
 
-    const usersUnsubscribe = onSnapshot(collection(db, 'users'), (snapshot) => {
-      const usersData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as User));
-      setUsers(usersData);
-       if (departments.length > 0 || usersData.length > 0) setLoading(false);
-    });
-    
-    const timer = setTimeout(() => {
-        if (loading) setLoading(false);
-    }, 2000);
+      const deptsCollectionRef = collection(db, 'departments');
+      const existingDeptsSnapshot = await getDocs(deptsCollectionRef);
+      const existingDepts = existingDeptsSnapshot.docs.map(d => ({ id: d.id, ...d.data() } as Department));
+      const existingDeptNames = existingDepts.map(d => d.name);
+      
+      const batch = writeBatch(db);
+      let needsDeptSeeding = false;
+
+      for (const dept of defaultDepartments) {
+        const existingDept = existingDepts.find(d => d.name === dept.name);
+        if (!existingDept) {
+          needsDeptSeeding = true;
+          const newDeptRef = doc(deptsCollectionRef);
+          batch.set(newDeptRef, {
+            name: dept.name,
+            order: dept.order,
+            headId: '', // Placeholder
+            officerIds: [],
+          });
+        } else if (existingDept.order !== dept.order) {
+          needsDeptSeeding = true;
+          const docRef = doc(db, 'departments', existingDept.id);
+          batch.update(docRef, { order: dept.order });
+        }
+      }
+
+      if (needsDeptSeeding) {
+        await batch.commit();
+        console.log("Department seeding/ordering complete.");
+      }
+
+      // Seed officers
+      const seedOfficers = async () => {
+        const checkUserEmail = "anil.khanna@sanitation.civic.in";
+        const usersQuery = query(collection(db, 'users'), where('email', '==', checkUserEmail));
+        const checkUserSnapshot = await getDocs(usersQuery);
+        if (!checkUserSnapshot.empty) {
+          console.log("Officer data appears to be seeded already.");
+          return;
+        }
+
+        console.log("Seeding officer data...");
+        const officerData = [
+          { name: "Anil Khanna", email: "anil.khanna@sanitation.civic.in", password: "Officer@123" },
+          { name: "Meera Joshi", email: "meera.joshi@sanitation.civic.in", password: "Officer@123" },
+          { name: "Ravi Malhotra", email: "ravi.malhotra@sanitation.civic.in", password: "Officer@123" },
+          { name: "Kiran Nair", email: "kiran.nair@publicworks.civic.in", password: "Officer@123" },
+          { name: "Suresh Iyer", email: "suresh.iyer@publicworks.civic.in", password: "Officer@123" },
+          { name: "Nisha Kapoor", email: "nisha.kapoor@publicworks.civic.in", password: "Officer@123" },
+          { name: "Vikram Rao", email: "vikram.rao@streetlights.civic.in", password: "Officer@123" },
+          { name: "Pooja Deshmukh", email: "pooja.deshmukh@streetlights.civic.in", password: "Officer@123" },
+          { name: "Rahul Sinha", email: "rahul.sinha@waterworks.civic.in", password: "Officer@123" },
+          { name: "Sneha Bhat", email: "sneha.bhat@waterworks.civic.in", password: "Officer@123" },
+          { name: "Aakash Choudhary", email: "aakash.choudhary@waterworks.civic.in", password: "Officer@123" },
+          { name: "Deepa Reddy", email: "deepa.reddy@parks.civic.in", password: "Officer@123" },
+          { name: "Mohit Agarwal", email: "mohit.agarwal@parks.civic.in", password: "Officer@123" },
+          { name: "Farhan Ali", email: "farhan.ali@traffic.civic.in", password: "Officer@123" },
+          { name: "Sunita Das", email: "sunita.das@traffic.civic.in", password: "Officer@123" },
+        ];
+
+        const deptsSnapshot = await getDocs(collection(db, 'departments'));
+        const departmentsFromDB = deptsSnapshot.docs.map(d => ({ id: d.id, ...d.data() } as Department));
+
+        const deptMap: { [key: string]: string | undefined } = {
+          sanitation: departmentsFromDB.find(d => d.name === 'Public Works')?.id,
+          publicworks: departmentsFromDB.find(d => d.name === 'Public Works')?.id,
+          streetlights: departmentsFromDB.find(d => d.name === 'Utilities')?.id,
+          waterworks: departmentsFromDB.find(d => d.name === 'Utilities')?.id,
+          parks: departmentsFromDB.find(d => d.name === 'Parks & Rec')?.id,
+          traffic: departmentsFromDB.find(d => d.name === 'Public Safety')?.id,
+        };
+
+        const deptsToUpdate: { [key: string]: string[] } = {};
+
+        for (const officer of officerData) {
+          try {
+            const userCredential = await createUserWithEmailAndPassword(firebaseAuth, officer.email, officer.password);
+            const user = userCredential.user;
+
+            const subdomain = officer.email.split('@')[1].split('.')[0];
+            const departmentId = deptMap[subdomain] || '';
+
+            await setDoc(doc(db, 'users', user.uid), {
+              id: user.uid,
+              name: officer.name,
+              email: officer.email,
+              role: 'field_officer',
+              avatarUrl: `https://i.pravatar.cc/150?u=${user.uid}`,
+              departmentId: departmentId,
+            });
+
+            if (departmentId) {
+              if (!deptsToUpdate[departmentId]) {
+                const existingDept = departmentsFromDB.find(d => d.id === departmentId);
+                deptsToUpdate[departmentId] = existingDept?.officerIds || [];
+              }
+              if (!deptsToUpdate[departmentId].includes(user.uid)) {
+                deptsToUpdate[departmentId].push(user.uid);
+              }
+            }
+          } catch (error: any) {
+            if (error.code === 'auth/email-already-in-use') {
+              console.log(`User ${officer.email} already exists.`);
+            } else {
+              console.error("Error creating officer:", officer.email, error);
+            }
+          }
+        }
+
+        const updateBatch = writeBatch(db);
+        for (const deptId in deptsToUpdate) {
+          const deptRef = doc(db, 'departments', deptId);
+          updateBatch.update(deptRef, { officerIds: deptsToUpdate[deptId] });
+        }
+        await updateBatch.commit();
+
+        toast({ title: "Officer Seeding Complete", description: "New officer data has been added if it didn't exist." });
+      };
+
+      await seedOfficers();
+
+      // Fetch users
+      const usersUnsubscribe = onSnapshot(collection(db, 'users'), (snapshot) => {
+        const usersData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as User));
+        setUsers(usersData);
+      });
+
+      // Fetch departments, now ordered
+      const deptsQuery = query(deptsCollectionRef, orderBy('order'));
+      const deptsUnsubscribe = onSnapshot(deptsQuery, (snapshot) => {
+        const deptsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Department));
+        setDepartments(deptsData);
+        setLoading(false);
+      });
+
+      return () => {
+        usersUnsubscribe();
+        deptsUnsubscribe();
+      };
+    };
+
+    const unsubPromise = seedAndFetchData();
 
     return () => {
-      deptsUnsubscribe();
-      usersUnsubscribe();
-      clearTimeout(timer);
+      unsubPromise.then(unsub => unsub && unsub());
     };
   }, []);
 
@@ -586,7 +724,7 @@ export default function DepartmentsPage() {
             )}
           </CardContent>
         </Card>
-        <Card className="backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border border-gray-200 dark:border-gray-700 shadow-2xl rounded-2xl overflow-hidden transition-transform hover:scale-[1.02] hover:shadow-2xl duration-200">
+        <Card className="backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border border-gray-200 dark:border-gray-700 shadow-2xl rounded-2xl overflow-hidden transition-transform hover:scale-[1.02] hover:shadow-2xl duration-200 flex flex-col">
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
@@ -663,7 +801,7 @@ export default function DepartmentsPage() {
               </div>
             </div>
           </CardHeader>
-          <CardContent className="p-4">
+          <CardContent className="p-4 flex-grow overflow-y-auto">
              {loading ? (
                 <div className="space-y-4">
                     <Skeleton className="h-12 w-full" />
