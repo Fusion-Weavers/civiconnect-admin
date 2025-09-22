@@ -42,6 +42,7 @@ export type Issue = {
   priority: 'low' | 'medium' | 'high';
   status: IssueStatus;
   userId: string; 
+  departmentId?: string;
   location: {
     address: string;
     lat: number;
