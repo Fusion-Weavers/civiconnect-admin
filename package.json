@@ -18,6 +18,10 @@
     "migrate:dry-run": "tsx src/scripts/migrate-data.ts --dry-run",
     "migrate:validate": "tsx src/scripts/migrate-data.ts --validate-only",
     "migrate:rollback": "tsx src/scripts/migrate-data.ts --rollback",
+    "seed:workers:wb": "tsx src/scripts/run-seed-workers-wb.ts",
+    "cleanup:states": "tsx src/scripts/cleanup-and-reseed-states.ts",
+    "cleanup:states:server": "tsx src/scripts/run-state-cleanup-server.ts",
+    "cleanup:districts:server": "tsx src/scripts/run-district-cleanup-server.ts",
     "perf:lighthouse": "lighthouse http://localhost:3000 --output=json --output-path=./lighthouse-report.json",
     "perf:bundle": "npm run build:analyze"
   },

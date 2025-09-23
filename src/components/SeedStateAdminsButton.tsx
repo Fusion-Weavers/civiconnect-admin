@@ -297,6 +297,7 @@ export function SeedStateAdminsButton() {
             // Create user document in Firestore
             await setDoc(doc(db, 'users', firebaseUser.uid), {
                 id: firebaseUser.uid,
+                uid: firebaseUser.uid, // Add uid field for consistent lookup
                 name: adminData.name,
                 email: adminData.email,
                 role: 'state_admin',

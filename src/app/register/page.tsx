@@ -32,6 +32,7 @@ export default function RegisterPage() {
       // Add user to 'users' collection in Firestore
       await setDoc(doc(db, 'users', user.uid), {
         id: user.uid,
+        uid: user.uid, // Add uid field for consistent lookup
         name: name,
         email: email,
         role: 'super_admin', // Default role for new admin registrations
@@ -71,8 +72,8 @@ export default function RegisterPage() {
             )}
             <div className={`space-y-6 ${loading ? 'pointer-events-none opacity-60' : ''}`}>
               <div className="mb-10 flex gap-1 bg-gray-100 p-1 rounded-xl">
-                <Link 
-                  href="/login" 
+                <Link
+                  href="/login"
                   className="flex-1 text-center py-3 px-6 text-sm font-semibold text-gray-500 hover:text-gray-700 rounded-lg transition-all duration-200"
                 >
                   Login
@@ -84,36 +85,36 @@ export default function RegisterPage() {
               <form onSubmit={handleRegister} className="space-y-6">
                 <div className="space-y-3">
                   <Label htmlFor="name" className="text-sm font-semibold text-gray-800">Full Name</Label>
-                  <Input 
-                    id="name" 
-                    type="text" 
-                    placeholder="Enter your full name" 
-                    required 
-                    value={name} 
+                  <Input
+                    id="name"
+                    type="text"
+                    placeholder="Enter your full name"
+                    required
+                    value={name}
                     onChange={(e) => setName(e.target.value)}
                     className="h-12 px-4 text-base border-2 border-gray-200 rounded-xl bg-gray-50/50 text-gray-900 placeholder-gray-400 focus:bg-white focus:border-primary focus:ring-0 focus:shadow-lg transition-all duration-300 hover:border-gray-300"
                   />
                 </div>
                 <div className="space-y-3">
                   <Label htmlFor="email" className="text-sm font-semibold text-gray-800">Email Address</Label>
-                  <Input 
-                    id="email" 
-                    type="email" 
-                    placeholder="Enter your email address" 
-                    required 
-                    value={email} 
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="Enter your email address"
+                    required
+                    value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="h-12 px-4 text-base border-2 border-gray-200 rounded-xl bg-gray-50/50 text-gray-900 placeholder-gray-400 focus:bg-white focus:border-primary focus:ring-0 focus:shadow-lg transition-all duration-300 hover:border-gray-300"
                   />
                 </div>
                 <div className="space-y-3">
                   <Label htmlFor="password" className="text-sm font-semibold text-gray-800">Password</Label>
-                  <Input 
-                    id="password" 
-                    type="password" 
-                    placeholder="Create a secure password" 
-                    required 
-                    value={password} 
+                  <Input
+                    id="password"
+                    type="password"
+                    placeholder="Create a secure password"
+                    required
+                    value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="h-12 px-4 text-base border-2 border-gray-200 rounded-xl bg-gray-50/50 text-gray-900 placeholder-gray-400 focus:bg-white focus:border-primary focus:ring-0 focus:shadow-lg transition-all duration-300 hover:border-gray-300"
                   />

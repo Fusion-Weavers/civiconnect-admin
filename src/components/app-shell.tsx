@@ -28,7 +28,6 @@ import { Breadcrumbs } from "./ui/breadcrumbs";
 import { usePrefetch } from "@/lib/data-prefetch";
 import { warmCacheOnAppStart } from "@/lib/data-prefetch";
 import { usePerformanceMonitor } from "@/hooks/use-performance-monitor";
-import { shouldMonitorComponent } from "@/lib/performance-config";
 
 const roleNavItems = {
   state_admin: [
@@ -62,10 +61,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [unreadCount, setUnreadCount] = React.useState(0);
 
-  // Performance monitoring (controlled by configuration)
+  // Performance monitoring (disabled to prevent issues)
   const { markDataLoadStart, markDataLoadEnd } = usePerformanceMonitor({
     componentName: "AppShell",
-    enableLogging: shouldMonitorComponent("AppShell"),
+    enableLogging: false, // Disabled to prevent performance issues
   });
 
   // Data prefetching
@@ -136,7 +135,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         markDataLoadEnd();
       });
     }
-  }, [user?.id, loading, markDataLoadStart, markDataLoadEnd]); // Only trigger on user ID change, not full user object
+  }, [user?.id, loading]); // Removed unstable function dependencies
 
   // Prefetch data for current user (optimize dependencies)
   const userId = user?.id;
@@ -144,14 +143,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     if (userId && !loading) {
       prefetchForCurrentUser();
     }
-  }, [userId, loading, prefetchForCurrentUser]);
+  }, [userId, loading]); // Removed unstable function dependency
 
   // Prefetch data on route change
   React.useEffect(() => {
     if (userId) {
       prefetchForPath(pathname);
     }
-  }, [pathname, userId, prefetchForPath]);
+  }, [pathname, userId]); // Removed unstable function dependency
 
   // Notifications listener with proper cleanup and debouncing
   React.useEffect(() => {

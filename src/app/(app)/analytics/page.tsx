@@ -47,12 +47,29 @@ export default function AnalyticsPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onSnapshot(collection(db, 'reports'), (snapshot) => {
-      const issuesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Issue));
-      setIssues(issuesData);
-      setLoading(false);
-    });
-    return () => unsubscribe();
+    let isMounted = true;
+
+    const unsubscribe = onSnapshot(
+      collection(db, 'reports'),
+      (snapshot) => {
+        if (!isMounted) return; // Prevent state updates if component unmounted
+
+        const issuesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Issue));
+        setIssues(issuesData);
+        setLoading(false);
+      },
+      (error) => {
+        console.warn("Analytics listener error:", error);
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    );
+
+    return () => {
+      isMounted = false;
+      unsubscribe();
+    };
   }, []);
 
   const statusGroupMap: Record<string, 'Resolved' | 'Pending' | 'Rejected'> = {
@@ -167,43 +184,46 @@ export default function AnalyticsPage() {
             </CardHeader>
             <CardContent>
               <ChartContainer config={chartConfig} className="h-80 w-full">
-                <ResponsiveContainer>
-                  <BarChart data={categoryChartData} margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
-                    <XAxis
-                      dataKey="key"
-                      tickFormatter={(value) => chartConfig[value as keyof typeof chartConfig]?.label || value}
-                      tick={{ fill: 'hsl(var(--muted-foreground))' }}
-                    />
-                    <YAxis
-                      allowDecimals={false}
-                      tick={{ fill: 'hsl(var(--muted-foreground))' }}
-                    />
-                    <Tooltip
-                      content={({ active, payload, label }) => {
-                        if (active && payload && payload.length) {
-                          return (
-                            <div className="bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl p-3">
-                              <p className="font-medium text-gray-900 dark:text-gray-100">
-                                {chartConfig[label as keyof typeof chartConfig]?.label || label}
-                              </p>
-                              <p className="text-sm text-gray-600 dark:text-gray-400">
-                                Issues: <span className="font-semibold">{payload[0].value}</span>
-                              </p>
-                            </div>
-                          );
-                        }
-                        return null;
-                      }}
-                      cursor={false}
-                    />
-                    <Bar dataKey="issues" radius={[12, 12, 0, 0]} fill="url(#barGradient)">
-                      {categoryChartData.map((entry) => (
-                        <Cell key={`cell-${entry.key}`} fill={chartConfig[entry.key as keyof typeof chartConfig]?.color || '#cccccc'} />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
+                <BarChart
+                  data={categoryChartData}
+                  width={569}
+                  height={320}
+                  margin={{ top: 20, right: 20, bottom: 20, left: 20 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
+                  <XAxis
+                    dataKey="key"
+                    tickFormatter={(value) => chartConfig[value as keyof typeof chartConfig]?.label || value}
+                    tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                  />
+                  <YAxis
+                    allowDecimals={false}
+                    tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                  />
+                  <Tooltip
+                    content={({ active, payload, label }) => {
+                      if (active && payload && payload.length) {
+                        return (
+                          <div className="bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl p-3">
+                            <p className="font-medium text-gray-900 dark:text-gray-100">
+                              {chartConfig[label as keyof typeof chartConfig]?.label || label}
+                            </p>
+                            <p className="text-sm text-gray-600 dark:text-gray-400">
+                              Issues: <span className="font-semibold">{payload[0].value}</span>
+                            </p>
+                          </div>
+                        );
+                      }
+                      return null;
+                    }}
+                    cursor={false}
+                  />
+                  <Bar dataKey="issues" radius={[12, 12, 0, 0]} fill="url(#barGradient)">
+                    {categoryChartData.map((entry) => (
+                      <Cell key={`cell-${entry.key}`} fill={chartConfig[entry.key as keyof typeof chartConfig]?.color || '#cccccc'} />
+                    ))}
+                  </Bar>
+                </BarChart>
               </ChartContainer>
             </CardContent>
           </Card>
@@ -216,31 +236,29 @@ export default function AnalyticsPage() {
             </CardHeader>
             <CardContent>
               <ChartContainer config={{}} className="h-80 w-full">
-                <ResponsiveContainer>
-                  <PieChart>
-                    <Pie
-                      data={groupedStatusChartData}
-                      cx="50%"
-                      cy="50%"
-                      labelLine={false}
-                      label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
-                      outerRadius={100}
-                      fill="#8884d8"
-                      dataKey="value"
-                      stroke="rgba(255,255,255,0.2)"
-                      strokeWidth={2}
-                    >
-                      {groupedStatusChartData.map((entry, index) => (
-                        <Cell
-                          key={`cell-${index}`}
-                          fill={groupedStatusColors[entry.name] || '#cccccc'}
-                        />
-                      ))}
-                    </Pie>
-                    <Tooltip />
-                    <Legend wrapperStyle={{ paddingTop: '20px' }} iconType="circle" />
-                  </PieChart>
-                </ResponsiveContainer>
+                <PieChart width={455} height={256}>
+                  <Pie
+                    data={groupedStatusChartData}
+                    cx="50%"
+                    cy="50%"
+                    labelLine={false}
+                    label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                    outerRadius={100}
+                    fill="#8884d8"
+                    dataKey="value"
+                    stroke="rgba(255,255,255,0.2)"
+                    strokeWidth={2}
+                  >
+                    {groupedStatusChartData.map((entry, index) => (
+                      <Cell
+                        key={`cell-${index}`}
+                        fill={groupedStatusColors[entry.name] || '#cccccc'}
+                      />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                  <Legend wrapperStyle={{ paddingTop: '20px' }} iconType="circle" />
+                </PieChart>
               </ChartContainer>
             </CardContent>
           </Card>
@@ -253,15 +271,18 @@ export default function AnalyticsPage() {
             </CardHeader>
             <CardContent>
               <ChartContainer config={{}} className="h-80 w-full">
-                <ResponsiveContainer>
-                  <BarChart data={timeBucketCounts} margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
-                    <XAxis dataKey="name" tick={{ fill: 'hsl(var(--muted-foreground))' }} />
-                    <YAxis allowDecimals={false} tick={{ fill: 'hsl(var(--muted-foreground))' }} />
-                    <Tooltip />
-                    <Bar dataKey="count" fill="#3B82F6" radius={[12, 12, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
+                <BarChart
+                  data={timeBucketCounts}
+                  width={569}
+                  height={320}
+                  margin={{ top: 20, right: 20, bottom: 20, left: 20 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
+                  <XAxis dataKey="name" tick={{ fill: 'hsl(var(--muted-foreground))' }} />
+                  <YAxis allowDecimals={false} tick={{ fill: 'hsl(var(--muted-foreground))' }} />
+                  <Tooltip />
+                  <Bar dataKey="count" fill="#3B82F6" radius={[12, 12, 0, 0]} />
+                </BarChart>
               </ChartContainer>
             </CardContent>
           </Card>

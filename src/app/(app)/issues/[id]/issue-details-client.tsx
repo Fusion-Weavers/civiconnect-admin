@@ -172,31 +172,52 @@ export default function IssueDetailsClient({ issueId }: { issueId: string }) {
 
   useEffect(() => {
     if (!issueId) return;
+    let isMounted = true;
 
-    const issueUnsubscribe = onSnapshot(doc(db, "reports", issueId), (doc) => {
-      if (doc.exists()) {
-        const issueData = { id: doc.id, ...doc.data() } as Issue;
-        setIssue(issueData);
-        // Handle both string and object types for assignedTo
-        const departmentId = typeof issueData.assignedTo === 'object'
-          ? issueData.assignedTo?.departmentId
-          : issueData.departmentId; // Fallback to legacy departmentId field
-        setSelectedDepartmentId(departmentId);
-      } else {
-        console.error("No such issue!");
-        setIssue(null);
+    const issueUnsubscribe = onSnapshot(
+      doc(db, "reports", issueId),
+      (doc) => {
+        if (!isMounted) return;
+
+        if (doc.exists()) {
+          const issueData = { id: doc.id, ...doc.data() } as Issue;
+          setIssue(issueData);
+          // Handle both string and object types for assignedTo
+          const departmentId = typeof issueData.assignedTo === 'object'
+            ? issueData.assignedTo?.departmentId
+            : issueData.departmentId; // Fallback to legacy departmentId field
+          setSelectedDepartmentId(departmentId);
+        } else {
+          console.error("No such issue!");
+          setIssue(null);
+        }
+        setLoading(false);
+      },
+      (error) => {
+        console.warn("Issue listener error:", error);
+        if (isMounted) setLoading(false);
       }
-      setLoading(false);
-    });
+    );
 
-    const deptsUnsubscribe = onSnapshot(collection(db, "departments"), (snapshot) => {
-      const deptsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Department));
-      setDepartments(deptsData);
-    });
+    // Delayed loading of departments to prevent concurrent overload
+    const deptTimeout = setTimeout(() => {
+      if (!isMounted) return;
+
+      const deptsUnsubscribe = onSnapshot(
+        collection(db, "departments"),
+        (snapshot) => {
+          if (!isMounted) return;
+          const deptsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Department));
+          setDepartments(deptsData);
+        },
+        (error) => console.warn("Departments listener error:", error)
+      );
+    }, 500);
 
     return () => {
+      isMounted = false;
       issueUnsubscribe();
-      deptsUnsubscribe();
+      clearTimeout(deptTimeout);
     };
   }, [issueId]);
 

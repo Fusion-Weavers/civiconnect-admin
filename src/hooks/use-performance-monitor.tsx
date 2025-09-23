@@ -2,7 +2,7 @@
  * Performance monitoring hook for tracking component render times and data loading
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 
 interface PerformanceMetrics {
   renderTime: number;
@@ -27,12 +27,12 @@ export function usePerformanceMonitor({
   const [metrics, setMetrics] = useState<PerformanceMetrics | null>(null);
 
   // Mark data loading start
-  const markDataLoadStart = () => {
+  const markDataLoadStart = useCallback(() => {
     dataLoadStartTime.current = Date.now();
-  };
+  }, []);
 
   // Mark data loading end and calculate metrics
-  const markDataLoadEnd = () => {
+  const markDataLoadEnd = useCallback(() => {
     if (dataLoadStartTime.current) {
       const dataLoadTime = Date.now() - dataLoadStartTime.current;
       const renderTime = Date.now() - renderStartTime.current;
@@ -77,7 +77,7 @@ export function usePerformanceMonitor({
         });
       }
     }
-  };
+  }, [componentName, enableLogging, threshold]);
 
   // Reset timer on component mount only (not on every re-render)
   useEffect(() => {

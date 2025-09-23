@@ -317,17 +317,13 @@ async function checkUserExists(email: string): Promise<boolean> {
 }
 
 // Function to check if state already exists
-async function checkStateExists(stateName: string): Promise<string | null> {
+async function checkStateExists(stateId: string): Promise<boolean> {
     try {
-        const statesQuery = query(collection(db, 'states'), where('name', '==', stateName));
-        const snapshot = await getDocs(statesQuery);
-        if (!snapshot.empty) {
-            return snapshot.docs[0].id;
-        }
-        return null;
+        const stateDoc = await getDocs(query(collection(db, 'states'), where('id', '==', stateId)));
+        return !stateDoc.empty;
     } catch (error) {
-        console.error(`Error checking state existence for ${stateName}:`, error);
-        return null;
+        console.error(`Error checking state existence for ${stateId}:`, error);
+        return false;
     }
 }
 
@@ -348,13 +344,15 @@ async function createStateAdmin(adminKey: string, adminData: StateAdminData): Pr
         const firebaseUser = userCredential.user;
         console.log(`  ✓ Created Firebase Auth user: ${firebaseUser.uid}`);
 
-        // Check if state already exists
-        let stateId = await checkStateExists(adminData.state);
+        // Use adminKey as state ID (clean IDs like "WB_admin", "TN_admin")
+        const stateId = adminKey;
 
-        if (!stateId) {
-            // Create state document
-            const stateRef = doc(collection(db, 'states'));
-            stateId = stateRef.id;
+        // Check if state already exists
+        const stateExists = await checkStateExists(stateId);
+
+        if (!stateExists) {
+            // Create state document with clean ID
+            const stateRef = doc(db, 'states', stateId);
 
             await setDoc(stateRef, {
                 id: stateId,
@@ -374,6 +372,7 @@ async function createStateAdmin(adminKey: string, adminData: StateAdminData): Pr
         // Create user document in Firestore
         await setDoc(doc(db, 'users', firebaseUser.uid), {
             id: firebaseUser.uid,
+            uid: firebaseUser.uid, // Add uid field for consistent lookup
             name: adminData.name,
             email: adminData.email,
             role: 'state_admin',

@@ -8,7 +8,7 @@ import {
   ReactNode,
 } from "react";
 import { onAuthStateChanged, User as FirebaseUser } from "firebase/auth";
-import { doc, getDoc, onSnapshot, DocumentSnapshot } from "firebase/firestore";
+import { doc, getDoc, onSnapshot, DocumentSnapshot, collection, query, where, getDocs } from "firebase/firestore";
 import { useRouter } from "next/navigation";
 import { auth, db } from "@/lib/firebase";
 import { migrateUserRole } from "@/lib/role-migration";
@@ -62,7 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let userUnsubscribe: (() => void) | null = null;
 
-    const authUnsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+    const authUnsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       // Clean up previous user listener if it exists
       if (userUnsubscribe) {
         userUnsubscribe();
@@ -70,49 +70,89 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       if (firebaseUser) {
-        const userDocRef = doc(db, "users", firebaseUser.uid);
+        // First, try to find user by Firebase Auth UID (new clean ID structure)
+        try {
+          const usersQuery = query(
+            collection(db, "users"),
+            where("uid", "==", firebaseUser.uid)
+          );
+          const usersSnapshot = await getDocs(usersQuery);
 
-        userUnsubscribe = onSnapshot(userDocRef, (userDoc: DocumentSnapshot) => {
-          if (userDoc.exists()) {
-            const userData = userDoc.data() as User;
-            const userRole = userData.role;
-            const legacyRoles: LegacyUserRole[] = [
-              "super_admin",
-              "dept_head",
-              "field_officer",
-              "viewer",
-            ];
+          if (!usersSnapshot.empty) {
+            // Found user with clean ID structure
+            const userDoc = usersSnapshot.docs[0];
+            const userDocRef = doc(db, "users", userDoc.id);
 
-            if (legacyRoles.includes(userRole as LegacyUserRole)) {
-              console.log(
-                `Migrating user ${firebaseUser.uid} from legacy role ${userRole}`
-              );
-              migrateUserRole(
-                firebaseUser.uid,
-                userRole as LegacyUserRole
-              ).then((migrationResult) => {
-                if (!migrationResult.success) {
-                  console.error("Migration failed:", migrationResult.errors);
+            userUnsubscribe = onSnapshot(userDocRef, (userDoc: DocumentSnapshot) => {
+              if (userDoc.exists()) {
+                const userData = userDoc.data() as User;
+                setUser(userData);
+                setRole(userData.role);
+                document.cookie = `user-role=${userData.role}; path=/; max-age=3600`;
+                document.cookie = `firebase-auth-token=true; path=/; max-age=3600`;
+              } else {
+                setUser(null);
+                setRole(null);
+                document.cookie = "firebase-auth-token=; path=/; max-age=-1;";
+                document.cookie = "user-role=; path=/; max-age=-1;";
+              }
+              setLoading(false);
+            });
+          } else {
+            // Fallback: try old UID-based document ID (legacy users)
+            const userDocRef = doc(db, "users", firebaseUser.uid);
+
+            userUnsubscribe = onSnapshot(userDocRef, (userDoc: DocumentSnapshot) => {
+              if (userDoc.exists()) {
+                const userData = userDoc.data() as User;
+                const userRole = userData.role;
+                const legacyRoles: LegacyUserRole[] = [
+                  "super_admin",
+                  "dept_head",
+                  "field_officer",
+                  "viewer",
+                ];
+
+                if (legacyRoles.includes(userRole as LegacyUserRole)) {
+                  console.log(
+                    `Migrating user ${firebaseUser.uid} from legacy role ${userRole}`
+                  );
+                  migrateUserRole(
+                    firebaseUser.uid,
+                    userRole as LegacyUserRole
+                  ).then((migrationResult) => {
+                    if (!migrationResult.success) {
+                      console.error("Migration failed:", migrationResult.errors);
+                      setUser(userData);
+                      setRole(userData.role);
+                      document.cookie = `user-role=${userData.role}; path=/; max-age=3600`;
+                    }
+                    // After migration, onSnapshot will trigger again with the updated data
+                  });
+                } else {
                   setUser(userData);
                   setRole(userData.role);
                   document.cookie = `user-role=${userData.role}; path=/; max-age=3600`;
                 }
-                // After migration, onSnapshot will trigger again with the updated data
-              });
-            } else {
-              setUser(userData);
-              setRole(userData.role);
-              document.cookie = `user-role=${userData.role}; path=/; max-age=3600`;
-            }
-            document.cookie = `firebase-auth-token=true; path=/; max-age=3600`;
-          } else {
-            setUser(null);
-            setRole(null);
-            document.cookie = "firebase-auth-token=; path=/; max-age=-1;";
-            document.cookie = "user-role=; path=/; max-age=-1;";
+                document.cookie = `firebase-auth-token=true; path=/; max-age=3600`;
+              } else {
+                console.log("User document not found in both clean ID and legacy patterns");
+                setUser(null);
+                setRole(null);
+                document.cookie = "firebase-auth-token=; path=/; max-age=-1;";
+                document.cookie = "user-role=; path=/; max-age=-1;";
+              }
+              setLoading(false);
+            });
           }
+        } catch (error) {
+          console.error("Error finding user:", error);
+          setUser(null);
+          setRole(null);
+          document.cookie = "firebase-auth-token=; path=/; max-age=-1;";
+          document.cookie = "user-role=; path=/; max-age=-1;";
           setLoading(false);
-        });
+        }
       } else {
         setUser(null);
         setRole(null);

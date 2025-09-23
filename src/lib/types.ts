@@ -107,6 +107,11 @@ export type Issue = {
   };
   images: string[];
 
+  // Location Routing Information
+  stateId?: string; // Auto-assigned based on location routing
+  routingConfidence?: 'high' | 'medium' | 'low'; // Confidence level of auto-routing
+  routingMethod?: 'pincode' | 'geocoding' | 'address_parsing' | 'fallback'; // Method used for routing
+
   // Assignment & Completion
   districtId: string;
   assignedTo?: string | { departmentId: string; workerId?: string }; // Worker ID or legacy department assignment
@@ -143,6 +148,7 @@ export interface VerifyReportInput {
 export type WorkerProfile = {
   employeeId: string;
   name: string;
+  email: string;
   department: string;
   position: string;
   phone: string;
@@ -155,6 +161,7 @@ export type WorkerProfile = {
   averageCompletionTime: number; // in hours
   lastActivity: Date;
   createdAt: Date;
+  uid?: string; // Firebase Auth UID
 };
 
 // Migration utility types for role mapping

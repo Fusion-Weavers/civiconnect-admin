@@ -340,6 +340,7 @@ async function createDistrictOfficer(
         // Create user document in Firestore
         await setDoc(doc(db, 'users', firebaseUser.uid), {
             id: firebaseUser.uid,
+            uid: firebaseUser.uid, // Add uid field for consistent lookup
             name: officerData.name,
             email: officerData.email,
             phone: officerData.phone,

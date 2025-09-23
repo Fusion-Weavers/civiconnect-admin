@@ -1,5 +1,5 @@
-"use client";
-import React, { useEffect, useState } from "react";
+'use client';
+import React, { useEffect, useState, useCallback } from "react";
 import { collection, onSnapshot, query, orderBy, limit } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import {
@@ -122,38 +122,86 @@ export default function DashboardPage() {
   const [departments, setDepartments] = useState<Department[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    // Listener for all issues for stats
-    const allIssuesUnsubscribe = onSnapshot(collection(db, 'reports'), (snapshot) => {
-      const issuesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Issue));
-      setAllIssues(issuesData);
-      setLoading(false);
-    });
+  // Optimized data loading with reduced Firebase listeners
+  const loadData = useCallback(() => {
+    if (!user) return;
 
-    // Listener for recent issues for the activity table
-    const recentIssuesQuery = query(collection(db, 'reports'), orderBy('createdAt', 'desc'), limit(7));
-    const recentIssuesUnsubscribe = onSnapshot(recentIssuesQuery, (snapshot) => {
-      const issuesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Issue));
-      setRecentIssues(issuesData);
-    });
+    let activeListeners = 0;
 
-    const usersUnsubscribe = onSnapshot(collection(db, 'users'), (snapshot) => {
-      const usersData = snapshot.docs.map(doc => doc.data() as User);
-      setUsers(usersData);
-    });
+    // Priority 1: Issues data (most important)
+    const allIssuesUnsubscribe = onSnapshot(
+      collection(db, 'reports'),
+      (snapshot) => {
+        const issuesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Issue));
+        setAllIssues(issuesData);
+        activeListeners--;
+        if (activeListeners === 0) setLoading(false);
+      },
+      (error) => {
+        console.warn("Issues listener error:", error);
+        activeListeners--;
+        if (activeListeners === 0) setLoading(false);
+      }
+    );
+    activeListeners++;
 
-    const departmentsUnsubscribe = onSnapshot(collection(db, 'departments'), (snapshot) => {
-      const departmentsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Department));
-      setDepartments(departmentsData);
-    });
+    // Priority 2: Recent issues (limited query)
+    const recentIssuesQuery = query(
+      collection(db, 'reports'),
+      orderBy('createdAt', 'desc'),
+      limit(10) // Reduced from default
+    );
+    const recentIssuesUnsubscribe = onSnapshot(
+      recentIssuesQuery,
+      (snapshot) => {
+        const issuesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Issue));
+        setRecentIssues(issuesData);
+        activeListeners--;
+        if (activeListeners === 0) setLoading(false);
+      },
+      (error) => {
+        console.warn("Recent issues listener error:", error);
+        activeListeners--;
+        if (activeListeners === 0) setLoading(false);
+      }
+    );
+    activeListeners++;
+
+    // Delayed loading for non-critical data
+    const userTimeout = setTimeout(() => {
+      const usersUnsubscribe = onSnapshot(
+        collection(db, 'users'),
+        (snapshot) => {
+          const usersData = snapshot.docs.map(doc => doc.data() as User);
+          setUsers(usersData);
+        },
+        (error) => console.warn("Users listener error:", error)
+      );
+    }, 500);
+
+    const deptTimeout = setTimeout(() => {
+      const departmentsUnsubscribe = onSnapshot(
+        collection(db, 'departments'),
+        (snapshot) => {
+          const departmentsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Department));
+          setDepartments(departmentsData);
+        },
+        (error) => console.warn("Departments listener error:", error)
+      );
+    }, 1000);
 
     return () => {
       allIssuesUnsubscribe();
       recentIssuesUnsubscribe();
-      usersUnsubscribe();
-      departmentsUnsubscribe();
+      clearTimeout(userTimeout);
+      clearTimeout(deptTimeout);
     };
-  }, []);
+  }, [user]);
+
+  useEffect(() => {
+    const cleanup = loadData();
+    return cleanup;
+  }, [loadData]);
 
   const totalIssues = allIssues.length;
   const resolvedIssues = allIssues.filter(i => i.status === 'Verified' || i.status === 'Closed' || i.status === 'Resolved').length;

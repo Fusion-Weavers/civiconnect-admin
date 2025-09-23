@@ -32,13 +32,13 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuLabel,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-  } from '@/components/ui/dropdown-menu';
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -67,9 +67,9 @@ const departmentFormSchema = z.object({
 });
 
 const officerFormSchema = z.object({
-    name: z.string().min(3, { message: "Name must be at least 3 characters." }),
-    email: z.string().email({ message: "Please enter a valid email address." }),
-    password: z.string().min(6, { message: "Password must be at least 6 characters." }),
+  name: z.string().min(3, { message: "Name must be at least 3 characters." }),
+  email: z.string().email({ message: "Please enter a valid email address." }),
+  password: z.string().min(6, { message: "Password must be at least 6 characters." }),
 });
 
 function EditDepartmentDialog({ department, users, onUpdate, children }: { department: Department, users: User[], onUpdate: (deptId: string, data: { name: string; headId: string; }) => void, children: React.ReactNode }) {
@@ -89,8 +89,8 @@ function EditDepartmentDialog({ department, users, onUpdate, children }: { depar
   const handleSubmit = (values: z.infer<typeof departmentFormSchema>) => {
     onUpdate(department.id, values);
     toast({
-        title: "Department Updated",
-        description: `The "${values.name}" department has been successfully updated.`,
+      title: "Department Updated",
+      description: `The "${values.name}" department has been successfully updated.`,
     });
     setIsOpen(false);
   };
@@ -105,43 +105,43 @@ function EditDepartmentDialog({ department, users, onUpdate, children }: { depar
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
-             <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Department Name</FormLabel>
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Department Name</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g. Public Works" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="headId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Department Head</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
-                      <Input placeholder="e.g. Public Works" {...field} />
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a user to lead the department" />
+                      </SelectTrigger>
                     </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="headId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Department Head</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select a user to lead the department" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {potentialHeads.map(user => (
-                          <SelectItem key={user.id} value={user.id}>
-                            {user.name} ({user.email})
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                    <SelectContent>
+                      {potentialHeads.map(user => (
+                        <SelectItem key={user.id} value={user.id}>
+                          {user.name} ({user.email})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             <DialogFooter>
               <DialogClose asChild>
                 <Button type="button" variant="outline">Cancel</Button>
@@ -161,7 +161,7 @@ function ManageOfficersDialog({ department, users, onUpdate, children }: { depar
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const availableOfficers = users.filter(u => u.role === 'field_officer' && (!u.departmentId || u.departmentId === department.id));
-  
+
   const currentOfficers = users.filter(u => department.officerIds?.includes(u.id));
   const officersToShow = [...currentOfficers, ...availableOfficers.filter(officer => !currentOfficers.find(co => co.id === officer.id))];
 
@@ -188,31 +188,31 @@ function ManageOfficersDialog({ department, users, onUpdate, children }: { depar
           <DialogDescription>Assign or unassign officers from this department.</DialogDescription>
         </DialogHeader>
         <div className="space-y-4 py-4">
-            <h4 className="font-medium">Officers</h4>
-            <div className="space-y-2">
-                {officersToShow.map(officer => (
-                    <div key={officer.id} className="flex items-center space-x-2">
-                        <Checkbox
-                            id={`officer-${officer.id}`}
-                            checked={selectedOfficers.includes(officer.id)}
-                            onCheckedChange={() => handleCheckboxChange(officer.id)}
-                        />
-                        <label htmlFor={`officer-${officer.id}`} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                            {officer.name} ({officer.email})
-                        </label>
-                    </div>
-                ))}
-                {officersToShow.length === 0 && (
-                    <p className="text-sm text-muted-foreground">No field officers available. You can add users with the 'field_officer' role.</p>
-                )}
-            </div>
+          <h4 className="font-medium">Officers</h4>
+          <div className="space-y-2">
+            {officersToShow.map(officer => (
+              <div key={officer.id} className="flex items-center space-x-2">
+                <Checkbox
+                  id={`officer-${officer.id}`}
+                  checked={selectedOfficers.includes(officer.id)}
+                  onCheckedChange={() => handleCheckboxChange(officer.id)}
+                />
+                <label htmlFor={`officer-${officer.id}`} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                  {officer.name} ({officer.email})
+                </label>
+              </div>
+            ))}
+            {officersToShow.length === 0 && (
+              <p className="text-sm text-muted-foreground">No field officers available. You can add users with the 'field_officer' role.</p>
+            )}
+          </div>
         </div>
         <DialogFooter>
           <DialogClose asChild>
             <Button type="button" variant="outline">Cancel</Button>
           </DialogClose>
           <Button onClick={handleSubmit} disabled={isSubmitting}>
-             {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Save Changes
           </Button>
         </DialogFooter>
@@ -239,6 +239,7 @@ function AddOfficerDialog() {
 
       await setDoc(doc(db, 'users', user.uid), {
         id: user.uid,
+        uid: user.uid, // Add uid field for consistent lookup
         name: values.name,
         email: values.email,
         role: 'field_officer',
@@ -257,9 +258,9 @@ function AddOfficerDialog() {
       toast({
         variant: "destructive",
         title: "Error",
-        description: error.code === 'auth/email-already-in-use' 
-            ? "This email address is already in use."
-            : "Could not create the officer. Please try again.",
+        description: error.code === 'auth/email-already-in-use'
+          ? "This email address is already in use."
+          : "Could not create the officer. Please try again.",
       });
     } finally {
       setIsSubmitting(false);
@@ -282,44 +283,44 @@ function AddOfficerDialog() {
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onAddOfficer)} className="space-y-4">
-             <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
                 <FormItem>
-                    <FormLabel>Full Name</FormLabel>
-                    <FormControl>
+                  <FormLabel>Full Name</FormLabel>
+                  <FormControl>
                     <Input placeholder="e.g. Jane Doe" {...field} />
-                    </FormControl>
-                    <FormMessage />
+                  </FormControl>
+                  <FormMessage />
                 </FormItem>
-                )}
+              )}
             />
             <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
+              control={form.control}
+              name="email"
+              render={({ field }) => (
                 <FormItem>
-                    <FormLabel>Email Address</FormLabel>
-                    <FormControl>
+                  <FormLabel>Email Address</FormLabel>
+                  <FormControl>
                     <Input type="email" placeholder="e.g. officer@civitas.gov" {...field} />
-                    </FormControl>
-                    <FormMessage />
+                  </FormControl>
+                  <FormMessage />
                 </FormItem>
-                )}
+              )}
             />
             <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
+              control={form.control}
+              name="password"
+              render={({ field }) => (
                 <FormItem>
-                    <FormLabel>Password</FormLabel>
-                    <FormControl>
+                  <FormLabel>Password</FormLabel>
+                  <FormControl>
                     <Input type="password" placeholder="Enter a secure password" {...field} />
-                    </FormControl>
-                    <FormMessage />
+                  </FormControl>
+                  <FormMessage />
                 </FormItem>
-                )}
+              )}
             />
             <DialogFooter>
               <DialogClose asChild>
@@ -357,7 +358,7 @@ export default function DepartmentsPage() {
   useEffect(() => {
     const seedAndFetchData = async () => {
       setLoading(true);
-      
+
       // Seed departments with order
       const defaultDepartments = [
         { name: "Public Works", order: 1 },
@@ -372,7 +373,7 @@ export default function DepartmentsPage() {
       const existingDeptsSnapshot = await getDocs(deptsCollectionRef);
       const existingDepts = existingDeptsSnapshot.docs.map(d => ({ id: d.id, ...d.data() } as Department));
       const existingDeptNames = existingDepts.map(d => d.name);
-      
+
       const batch = writeBatch(db);
       let needsDeptSeeding = false;
 
@@ -452,6 +453,7 @@ export default function DepartmentsPage() {
 
             await setDoc(doc(db, 'users', user.uid), {
               id: user.uid,
+              uid: user.uid, // Add uid field for consistent lookup
               name: officer.name,
               email: officer.email,
               role: 'field_officer',
@@ -544,47 +546,47 @@ export default function DepartmentsPage() {
 
   const handleUpdateDepartment = async (deptId: string, data: { name: string; headId: string; }) => {
     try {
-        const deptRef = doc(db, 'departments', deptId);
-        await updateDoc(deptRef, data);
-    } catch(error) {
-        console.error("Error updating department: ", error);
-        toast({
-            variant: "destructive",
-            title: "Error",
-            description: "Could not update the department. Please try again.",
-        });
+      const deptRef = doc(db, 'departments', deptId);
+      await updateDoc(deptRef, data);
+    } catch (error) {
+      console.error("Error updating department: ", error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Could not update the department. Please try again.",
+      });
     }
   };
 
   const handleDeleteDepartment = async (department: Department) => {
     try {
-        const batch = writeBatch(db);
+      const batch = writeBatch(db);
 
-        // 1. Delete the department document
-        const deptRef = doc(db, 'departments', department.id);
-        batch.delete(deptRef);
+      // 1. Delete the department document
+      const deptRef = doc(db, 'departments', department.id);
+      batch.delete(deptRef);
 
-        // 2. Unassign all officers from this department
-        if (department.officerIds && department.officerIds.length > 0) {
-            department.officerIds.forEach(officerId => {
-                const userRef = doc(db, 'users', officerId);
-                batch.update(userRef, { departmentId: '' });
-            });
-        }
-        
-        await batch.commit();
-
-        toast({
-            title: "Department Deleted",
-            description: `The "${department.name}" department has been successfully deleted.`,
+      // 2. Unassign all officers from this department
+      if (department.officerIds && department.officerIds.length > 0) {
+        department.officerIds.forEach(officerId => {
+          const userRef = doc(db, 'users', officerId);
+          batch.update(userRef, { departmentId: '' });
         });
+      }
+
+      await batch.commit();
+
+      toast({
+        title: "Department Deleted",
+        description: `The "${department.name}" department has been successfully deleted.`,
+      });
     } catch (error) {
-        console.error("Error deleting department: ", error);
-        toast({
-            variant: "destructive",
-            title: "Error",
-            description: "Could not delete the department. Please try again.",
-        });
+      console.error("Error deleting department: ", error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Could not delete the department. Please try again.",
+      });
     }
   };
 
@@ -598,18 +600,18 @@ export default function DepartmentsPage() {
 
     try {
       const batch = writeBatch(db);
-      
+
       const deptRef = doc(db, 'departments', deptId);
       batch.update(deptRef, { officerIds: newOfficerIds });
-      
+
       officersToAdd.forEach(id => {
-          const userRef = doc(db, 'users', id);
-          batch.update(userRef, { departmentId: deptId });
+        const userRef = doc(db, 'users', id);
+        batch.update(userRef, { departmentId: deptId });
       });
 
       officersToRemove.forEach(id => {
-          const userRef = doc(db, 'users', id);
-          batch.update(userRef, { departmentId: '' });
+        const userRef = doc(db, 'users', id);
+        batch.update(userRef, { departmentId: '' });
       });
 
       await batch.commit();
@@ -635,7 +637,7 @@ export default function DepartmentsPage() {
     <div className="flex-1 space-y-6 p-4 md:p-8 pt-6 bg-gradient-to-br from-blue-50 via-white to-teal-50 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 min-h-screen">
 
       <div className="grid gap-6 md:grid-cols-2">
-  <Card className="backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border border-gray-200 dark:border-gray-700 shadow-2xl rounded-2xl overflow-hidden transition-transform hover:scale-[1.02] hover:shadow-2xl duration-200">
+        <Card className="backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border border-gray-200 dark:border-gray-700 shadow-2xl rounded-2xl overflow-hidden transition-transform hover:scale-[1.02] hover:shadow-2xl duration-200">
           <CardHeader>
             <CardTitle className="text-2xl font-extrabold text-gray-900 dark:text-white tracking-tight">Department List</CardTitle>
             <CardDescription className="text-gray-500 dark:text-gray-400">Manage city departments and their staff.</CardDescription>
@@ -726,7 +728,7 @@ export default function DepartmentsPage() {
             )}
           </CardContent>
         </Card>
-  <Card className="backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border border-gray-200 dark:border-gray-700 shadow-2xl rounded-2xl overflow-hidden transition-transform hover:scale-[1.02] hover:shadow-2xl duration-200 flex flex-col h-[80vh] min-h-[500px] max-h-[90vh]">
+        <Card className="backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border border-gray-200 dark:border-gray-700 shadow-2xl rounded-2xl overflow-hidden transition-transform hover:scale-[1.02] hover:shadow-2xl duration-200 flex flex-col h-[80vh] min-h-[500px] max-h-[90vh]">
           <CardHeader>
             <div className="flex items-center justify-between">
               <div className="space-y-1">
