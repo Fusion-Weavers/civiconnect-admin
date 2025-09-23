@@ -31,17 +31,22 @@ import type { Issue, IssueStatus, User } from '@/lib/types';
 import type { Department } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { LiveMap } from '@/components/live-map';
+import { SeedStateAdminsButton } from '@/components/SeedStateAdminsButton';
+import { useAuth } from '@/hooks/use-auth';
 
 const statusStyles: Record<IssueStatus, string> = {
   Reported: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 border-blue-400',
+  Assigned: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300 border-purple-400',
   'In Progress': 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300 border-yellow-400',
-  Resolved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300 border-green-400',
+  Completed: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300 border-orange-400',
+  Verified: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300 border-green-400',
   Closed: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300 border-gray-400',
+  Resolved: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300 border-emerald-400',
 };
 
 function StatCard({ title, value, icon: Icon, description, isLoading }: { title: string; value: string; icon: React.ElementType; description: string; isLoading: boolean; }) {
   return (
-  <Card className="backdrop-blur-md bg-white/70 dark:bg-slate-900/70 border border-gray-200 dark:border-gray-700 shadow-xl transition-transform hover:scale-[1.03] hover:shadow-2xl duration-200 rounded-2xl">
+    <Card className="backdrop-blur-md bg-white/70 dark:bg-slate-900/70 border border-gray-200 dark:border-gray-700 shadow-xl transition-transform hover:scale-[1.03] hover:shadow-2xl duration-200 rounded-2xl">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-sm font-semibold text-gray-800 dark:text-gray-100 drop-shadow-sm">{title}</CardTitle>
         <span className="rounded-full bg-gradient-to-tr from-teal-400 to-blue-400 p-2 shadow-md">
@@ -88,10 +93,7 @@ function RecentActivity({ activity, users, departments }: { activity: Issue, use
             variant="outline"
             className={cn(
               'inline-flex items-center justify-center rounded-full px-4 py-3 text-sm font-semibold border-2 min-w-[110px] whitespace-nowrap',
-              activity.status === 'Reported' && 'bg-blue-50 text-blue-800 border-2 dark:bg-blue-900/30 dark:text-blue-300 border-blue-400',
-              activity.status === 'In Progress' && 'bg-yellow-50 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300 border-2 border-yellow-400',
-              activity.status === 'Resolved' && 'bg-green-50 text-green-800 border-2 dark:bg-green-900/30 dark:text-green-300 border-green-400',
-              activity.status === 'Closed' && 'bg-gray-100 border-gray-300 text-gray-700'
+              statusStyles[activity.status] || 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300 border-gray-400'
             )}
           >
             {activity.status}
@@ -105,7 +107,7 @@ function RecentActivity({ activity, users, departments }: { activity: Issue, use
       </TableCell>
       <TableCell className="hidden md:table-cell py-4 px-6 align-middle text-left">
         <div className="text-gray-700 dark:text-gray-200 text-sm font-medium">
-          {getDepartmentName(activity.assignedTo?.departmentId)}
+          {getDepartmentName(activity.departmentId)}
         </div>
       </TableCell>
     </TableRow>
@@ -113,6 +115,7 @@ function RecentActivity({ activity, users, departments }: { activity: Issue, use
 }
 
 export default function DashboardPage() {
+  const { user, role } = useAuth();
   const [allIssues, setAllIssues] = useState<Issue[]>([]);
   const [recentIssues, setRecentIssues] = useState<Issue[]>([]);
   const [users, setUsers] = useState<User[]>([]);
@@ -153,7 +156,7 @@ export default function DashboardPage() {
   }, []);
 
   const totalIssues = allIssues.length;
-  const resolvedIssues = allIssues.filter(i => i.status === 'Resolved' || i.status === 'Closed').length;
+  const resolvedIssues = allIssues.filter(i => i.status === 'Verified' || i.status === 'Closed' || i.status === 'Resolved').length;
   const pendingIssues = allIssues.filter(i => i.status === 'In Progress').length;
   const newIssues = allIssues.filter(i => i.status === 'Reported').length;
 
@@ -163,10 +166,14 @@ export default function DashboardPage() {
     <div className="flex-1 space-y-6 p-4 md:p-8 pt-6 bg-gradient-to-br from-blue-50 via-white to-teal-50 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 min-h-screen">
       <div className="flex items-center justify-between">
         <h1 className="text-4xl font-extrabold tracking-tight text-gray-900 dark:text-white drop-shadow-lg">Dashboard</h1>
+        {/* Add seeding button for admin users */}
+        {(role === 'state_admin' || user?.email === 'admin@civiconnect.gov.in') && (
+          <SeedStateAdminsButton />
+        )}
       </div>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         <StatCard title="Total Issues" value={totalIssues.toString()} icon={Activity} description="All time reported issues" isLoading={loading} />
-        <StatCard title="Resolved" value={resolvedIssues.toString()} icon={CheckCircle2} description={totalIssues > 0 ? `${Math.round(resolvedIssues/totalIssues*100)}% resolved` : "0% resolved"} isLoading={loading} />
+        <StatCard title="Resolved" value={resolvedIssues.toString()} icon={CheckCircle2} description={totalIssues > 0 ? `${Math.round(resolvedIssues / totalIssues * 100)}% resolved` : "0% resolved"} isLoading={loading} />
         <StatCard title="In Progress" value={pendingIssues.toString()} icon={Clock} description="Currently being addressed" isLoading={loading} />
         <StatCard title="New Reports" value={newIssues.toString()} icon={AlertCircle} description="Awaiting assignment" isLoading={loading} />
       </div>
@@ -179,31 +186,31 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent className="p-0">
             {loading ? (
-                <div className="space-y-4 p-6">
-                    <Skeleton className="h-10 w-full" />
-                    <Skeleton className="h-10 w-full" />
-                    <Skeleton className="h-10 w-full" />
-                </div>
+              <div className="space-y-4 p-6">
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-10 w-full" />
+              </div>
             ) : (
-                <div className="overflow-x-auto">
-                  <Table className="min-w-full">
-                    <TableHeader className="bg-gradient-to-r from-white via-blue-50 to-teal-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
-                      <TableRow className="border-b border-gray-200 dark:border-gray-700">
-                        <TableHead className="text-base font-bold text-gray-700 dark:text-gray-200 py-4 px-6 text-left pl-8">Issue</TableHead>
-                        <TableHead className="text-base font-bold text-gray-700 dark:text-gray-200 py-4 px-6 text-center">Status</TableHead>
-                        <TableHead className="hidden md:table-cell text-base font-bold text-gray-700 dark:text-gray-200 py-4 px-6 text-left">Last Updated</TableHead>
-                        <TableHead className="hidden md:table-cell text-base font-bold text-gray-700 dark:text-gray-200 py-4 px-6 text-left">Department</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {recentIssues.map((issue, idx) => (
-                        <React.Fragment key={issue.id}>
-                          <RecentActivity activity={issue} users={users} departments={departments} />
-                        </React.Fragment>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
+              <div className="overflow-x-auto">
+                <Table className="min-w-full">
+                  <TableHeader className="bg-gradient-to-r from-white via-blue-50 to-teal-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
+                    <TableRow className="border-b border-gray-200 dark:border-gray-700">
+                      <TableHead className="text-base font-bold text-gray-700 dark:text-gray-200 py-4 px-6 text-left pl-8">Issue</TableHead>
+                      <TableHead className="text-base font-bold text-gray-700 dark:text-gray-200 py-4 px-6 text-center">Status</TableHead>
+                      <TableHead className="hidden md:table-cell text-base font-bold text-gray-700 dark:text-gray-200 py-4 px-6 text-left">Last Updated</TableHead>
+                      <TableHead className="hidden md:table-cell text-base font-bold text-gray-700 dark:text-gray-200 py-4 px-6 text-left">Department</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {recentIssues.map((issue, idx) => (
+                      <React.Fragment key={issue.id}>
+                        <RecentActivity activity={issue} users={users} departments={departments} />
+                      </React.Fragment>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
             )}
           </CardContent>
         </Card>

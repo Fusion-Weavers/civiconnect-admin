@@ -13,15 +13,21 @@ import { cn } from '@/lib/utils';
 
 const statusColors: Record<string, string> = {
   Reported: 'hsl(var(--chart-2))',
+  Assigned: 'hsl(var(--chart-5))',
   'In Progress': 'hsl(var(--chart-4))',
+  Completed: 'hsl(var(--chart-6))',
+  Verified: 'hsl(var(--chart-3))',
   Resolved: 'hsl(var(--chart-3))',
   Closed: 'hsl(var(--muted))',
 };
 
 const statusStyles: Record<IssueStatus, string> = {
   Reported: 'bg-blue-50 text-blue-800 border-2 dark:bg-blue-900/30 dark:text-blue-300 border-blue-400',
+  Assigned: 'bg-purple-50 text-purple-800 border-2 dark:bg-purple-900/30 dark:text-purple-300 border-purple-400',
   'In Progress': 'bg-yellow-50 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300 border-2 border-yellow-400',
-  Resolved: 'bg-green-50 text-green-800 border-2 dark:bg-green-900/30 dark:text-green-300 border-green-400',
+  Completed: 'bg-orange-50 text-orange-800 border-2 dark:bg-orange-900/30 dark:text-orange-300 border-orange-400',
+  Verified: 'bg-green-50 text-green-800 border-2 dark:bg-green-900/30 dark:text-green-300 border-green-400',
+  Resolved: 'bg-emerald-50 text-emerald-800 border-2 dark:bg-emerald-900/30 dark:text-emerald-300 border-emerald-400',
   Closed: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300 border-gray-400',
 };
 

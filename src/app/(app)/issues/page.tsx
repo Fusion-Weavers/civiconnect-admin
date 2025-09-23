@@ -58,13 +58,16 @@ const getPriorityIcon = (priority: any) => {
 
 const statusStyles: Record<IssueStatus, string> = {
   Reported: 'bg-blue-50 text-blue-800 border-2 dark:bg-blue-900/30 dark:text-blue-300 border-blue-400 py-3 px-6 text-sm font-medium',
+  Assigned: 'bg-purple-50 text-purple-800 border-2 dark:bg-purple-900/30 dark:text-purple-300 border-purple-400 py-3 px-6 text-sm font-medium',
   'In Progress': 'bg-yellow-50 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300 border-2 border-yellow-400 py-3 px-6 text-sm font-medium',
-  Resolved: 'bg-green-50 text-green-800 dark:bg-green-900/30 dark:text-green-300 border-2 border-green-400 py-3 px-6 text-sm font-medium',
+  Completed: 'bg-orange-50 text-orange-800 border-2 dark:bg-orange-900/30 dark:text-orange-300 border-orange-400 py-3 px-6 text-sm font-medium',
+  Verified: 'bg-green-50 text-green-800 border-2 dark:bg-green-900/30 dark:text-green-300 border-green-400 py-3 px-6 text-sm font-medium',
+  Resolved: 'bg-emerald-50 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300 border-2 border-emerald-400 py-3 px-6 text-sm font-medium',
   Closed: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300 border-2 border-gray-400 py-2 px-6 text-sm font-medium',
 };
 
 const allCategories: IssueCategory[] = ['PublicWorks', 'Utilities', 'ParksAndRec', 'PublicSafety', 'CodeEnforcement', 'Other'];
-const allStatuses: IssueStatus[] = ['Reported', 'In Progress', 'Resolved', 'Closed'];
+const allStatuses: IssueStatus[] = ['Reported', 'Assigned', 'In Progress', 'Completed', 'Verified', 'Resolved', 'Closed'];
 
 export default function IssuesPage() {
   const [issues, setIssues] = useState<Issue[]>([]);
@@ -116,11 +119,11 @@ export default function IssuesPage() {
   };
 
   const handleStatusFilterChange = (status: IssueStatus) => {
-    setSelectedStatuses(prev => 
+    setSelectedStatuses(prev =>
       prev.includes(status) ? prev.filter(s => s !== status) : [...prev, status]
     );
   };
-  
+
   const handleCategoryFilterChange = (category: IssueCategory) => {
     const displayName = getCategoryName(category);
     setSelectedCategories(prev =>
@@ -136,7 +139,7 @@ export default function IssuesPage() {
       (issue.id?.toLowerCase().includes(searchTerm.toLowerCase()));
 
     const statusMatch = selectedStatuses.length === 0 || (issue.status && selectedStatuses.includes(issue.status));
-    
+
     const categoryName = getCategoryName(issue.category);
     const categoryMatch = selectedCategories.length === 0 || selectedCategories.includes(categoryName);
 
@@ -147,7 +150,7 @@ export default function IssuesPage() {
     const dateB = new Date(b.createdAt).getTime();
     return dateB - dateA;
   });
-  
+
   const handleCheckboxChange = (id: string, checked: boolean) => {
     setSelectedIssueIds(prev =>
       checked ? [...prev, id] : prev.filter(selectedId => selectedId !== id)
@@ -197,7 +200,7 @@ export default function IssuesPage() {
                 Search, filter, and manage all reported municipal issues. Click a row to view details or select it to perform actions.
               </CardDescription>
             </div>
-            <Button 
+            <Button
               onClick={handleResolveIssue}
               className="bg-gradient-to-r from-teal-500 to-blue-500 hover:from-teal-600 hover:to-blue-600 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-200"
             >
@@ -209,18 +212,18 @@ export default function IssuesPage() {
           <div className="flex items-center gap-4 mb-6">
             <div className="relative w-full">
               <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-6 w-6 text-muted-foreground" />
-              <Input 
-                type="search" 
-                placeholder="Search issues..." 
-                className="h-14 pl-12 pr-6 bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-gray-600 focus:border-teal-400 dark:focus:border-teal-400 rounded-xl text-xl font-medium shadow-sm" 
-                onChange={(e) => setSearchTerm(e.target.value)} 
+              <Input
+                type="search"
+                placeholder="Search issues..."
+                className="h-14 pl-12 pr-6 bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-gray-600 focus:border-teal-400 dark:focus:border-teal-400 rounded-xl text-xl font-medium shadow-sm"
+                onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button 
-                  variant="outline" 
-                  size="lg" 
+                <Button
+                  variant="outline"
+                  size="lg"
                   className="h-14 gap-3 px-8 bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-gray-600 hover:bg-teal-50 dark:hover:bg-teal-900/20 rounded-xl text-xl font-medium min-w-[140px] shadow-sm"
                 >
                   <ListFilter className="h-6 w-6" />
@@ -231,9 +234,9 @@ export default function IssuesPage() {
                 <DropdownMenuLabel className="text-base font-semibold text-gray-800 dark:text-gray-200 px-3 py-2">Filter by Status</DropdownMenuLabel>
                 <DropdownMenuSeparator className="bg-gray-200 dark:bg-gray-700 my-2" />
                 {allStatuses.map(status => (
-                  <DropdownMenuCheckboxItem 
-                    key={status} 
-                    checked={selectedStatuses.includes(status)} 
+                  <DropdownMenuCheckboxItem
+                    key={status}
+                    checked={selectedStatuses.includes(status)}
                     onCheckedChange={() => handleStatusFilterChange(status)}
                     className="px-3 py-2 text-base font-medium rounded-lg hover:bg-teal-50 dark:hover:bg-teal-900/20 focus:bg-teal-50 dark:focus:bg-teal-900/20 transition-colors"
                   >
@@ -243,9 +246,9 @@ export default function IssuesPage() {
                 <DropdownMenuLabel className="text-base font-semibold text-gray-800 dark:text-gray-200 px-3 py-2 mt-2">Filter by Category</DropdownMenuLabel>
                 <DropdownMenuSeparator className="bg-gray-200 dark:bg-gray-700 my-2" />
                 {allCategories.map(category => (
-                  <DropdownMenuCheckboxItem 
-                    key={category} 
-                    checked={selectedCategories.includes(getCategoryName(category))} 
+                  <DropdownMenuCheckboxItem
+                    key={category}
+                    checked={selectedCategories.includes(getCategoryName(category))}
                     onCheckedChange={() => handleCategoryFilterChange(category)}
                     className="px-3 py-2 text-base font-medium rounded-lg hover:bg-teal-50 dark:hover:bg-teal-900/20 focus:bg-teal-50 dark:focus:bg-teal-900/20 transition-colors"
                   >
@@ -258,16 +261,16 @@ export default function IssuesPage() {
 
           <div className="rounded-2xl border border-gray-200/60 dark:border-gray-700/60 overflow-hidden bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm shadow-xl ring-1 ring-black/5 dark:ring-white/10">
             {loading ? (
-                <div className="space-y-4 p-8">
-                    <Skeleton className="h-12 w-full rounded-xl bg-gradient-to-r from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-600" />
-                    <Skeleton className="h-12 w-full rounded-xl bg-gradient-to-r from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-600" />
-                    <Skeleton className="h-12 w-full rounded-xl bg-gradient-to-r from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-600" />
-                    <Skeleton className="h-12 w-full rounded-xl bg-gradient-to-r from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-600" />
-                </div>
+              <div className="space-y-4 p-8">
+                <Skeleton className="h-12 w-full rounded-xl bg-gradient-to-r from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-600" />
+                <Skeleton className="h-12 w-full rounded-xl bg-gradient-to-r from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-600" />
+                <Skeleton className="h-12 w-full rounded-xl bg-gradient-to-r from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-600" />
+                <Skeleton className="h-12 w-full rounded-xl bg-gradient-to-r from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-600" />
+              </div>
             ) : (
-                <TooltipProvider>
+              <TooltipProvider>
                 <Table>
-                <TableHeader className="bg-gradient-to-r from-white via-blue-50 to-teal-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 sticky top-0 z-10">
+                  <TableHeader className="bg-gradient-to-r from-white via-blue-50 to-teal-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 sticky top-0 z-10">
                     <TableRow className="border-b-2 border-gray-200 dark:border-gray-700">
                       <TableHead className="w-12 py-5 px-4 text-center h-16">
                         <Checkbox
@@ -290,8 +293,8 @@ export default function IssuesPage() {
                       <TableHead className="text-base font-bold text-gray-800 dark:text-gray-100 py-5 px-6 w-44 text-center uppercase tracking-wider h-16">Category</TableHead>
                       <TableHead className="hidden md:table-cell text-base font-bold text-gray-800 dark:text-gray-100 py-5 px-6 w-28 text-center uppercase tracking-wider h-16">Created</TableHead>
                     </TableRow>
-                </TableHeader>
-                <TableBody>
+                  </TableHeader>
+                  <TableBody>
                     {filteredIssues.map((issue) => (
                       <TableRow
                         key={issue.id}
@@ -342,17 +345,17 @@ export default function IssuesPage() {
                         </TableCell>
                         <TableCell className="py-4 px-6 text-gray-700 dark:text-gray-300 w-44 text-base font-medium text-center h-14">{getCategoryName(issue.category)}</TableCell>
                         <TableCell className="hidden md:table-cell py-4 px-6 text-gray-600 dark:text-gray-400 w-28 text-center text-base font-medium h-14">
-                          {new Date(issue.createdAt).toLocaleDateString('en-US', { 
-                            month: 'short', 
-                            day: 'numeric', 
-                            year: 'numeric' 
+                          {new Date(issue.createdAt).toLocaleDateString('en-US', {
+                            month: 'short',
+                            day: 'numeric',
+                            year: 'numeric'
                           })}
                         </TableCell>
                       </TableRow>
                     ))}
-                </TableBody>
+                  </TableBody>
                 </Table>
-                </TooltipProvider>
+              </TooltipProvider>
             )}
           </div>
         </CardContent>
