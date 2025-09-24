@@ -3,15 +3,16 @@
 @tailwind utilities;
 
 @layer base {
+  /* Light Mode Theme */
   :root {
-    --background: 0 0% 100%;
+    --background: 240 10% 97%;
     --foreground: 240 10% 3.9%;
     --card: 0 0% 100%;
     --card-foreground: 240 10% 3.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 240 10% 3.9%;
-    --primary: 172.8 80% 35%; /* Teal */
-    --primary-foreground: 180 100% 98%;
+    --primary: 262.1 83.3% 57.8%;
+    --primary-foreground: 0 0% 98%;
     --secondary: 240 4.8% 95.9%;
     --secondary-foreground: 240 5.9% 10%;
     --muted: 240 4.8% 95.9%;
@@ -22,56 +23,31 @@
     --destructive-foreground: 0 0% 98%;
     --border: 240 5.9% 90%;
     --input: 240 5.9% 90%;
-    --ring: 172.8 80% 35%; /* Teal */
-    --chart-1: 172.8 80% 35%; /* Teal */
-    --chart-2: 220 70% 50%;
-    --chart-3: 170 70% 40%;
-    --chart-4: 30 80% 55%;
-    --chart-5: 280 70% 55%;
-    --radius: 0.5rem;
-    --sidebar-background: 191 74% 41%;
-    --sidebar-foreground: 210 20% 98%;
-    --sidebar-primary: 210 20% 98%;
-    --sidebar-primary-foreground: 224 71.4% 4.1%;
-    --sidebar-accent: 191 74% 35%;
-    --sidebar-accent-foreground: 210 20% 98%;
-    --sidebar-border: 191 74% 35%;
-    --sidebar-ring: 172.8 80% 35%; /* Teal */
+    --ring: 262.1 83.3% 57.8%;
+    --radius: 0.75rem;
   }
  
+  /* Dark Mode Theme */
   .dark {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 172.8 80% 35%; /* Teal */
-    --primary-foreground: 180 100% 98%;
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 240 3.7% 15.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 172.8 80% 35%; /* Teal */
-    --chart-1: 172.8 80% 35%; /* Teal */
-    --chart-2: 220 70% 50%;
-    --chart-3: 170 70% 40%;
-    --chart-4: 30 80% 55%;
-    --chart-5: 280 70% 55%;
-    --sidebar-background: 191 74% 41%;
-    --sidebar-foreground: 210 20% 98%;
-    --sidebar-primary: 210 20% 98%;
-    --sidebar-primary-foreground: 224 71.4% 4.1%;
-    --sidebar-accent: 191 74% 35%;
-    --sidebar-accent-foreground: 210 20% 98%;
-    --sidebar-border: 191 74% 35%;
-    --sidebar-ring: 172.8 80% 35%; /* Teal */
+    --background: 224 71% 4%;
+    --foreground: 210 20% 98%;
+    --card: 224 71% 9%;
+    --card-foreground: 210 20% 98%;
+    --popover: 224 71% 4%;
+    --popover-foreground: 210 20% 98%;
+    --primary: 263 90% 68%;
+    --primary-foreground: 210 20% 98%;
+    --secondary: 215 28% 17%;
+    --secondary-foreground: 210 20% 98%;
+    --muted: 215 28% 17%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 215 28% 17%;
+    --accent-foreground: 210 20% 98%;
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 210 20% 98%;
+    --border: 215 28% 17%;
+    --input: 215 28% 17%;
+    --ring: 263 90% 68%;
   }
 }
  
@@ -81,64 +57,7 @@
   }
   body {
     @apply bg-background text-foreground;
-  }
-}
-
-/* Custom scrollbar utilities */
-@layer utilities {
-  .scrollbar-hide {
-    /* Hide scrollbar for IE, Edge and Firefox */
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-  
-  .scrollbar-hide::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* Optional: thin, subtle scrollbar styling when not hidden */
-  .scrollbar-thin::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-  .scrollbar-thin::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  .scrollbar-thin::-webkit-scrollbar-thumb {
-    background: rgba(100,116,139,0.4); /* slate-500/40 */
-    border-radius: 9999px;
-  }
-  .scrollbar-thin:hover::-webkit-scrollbar-thumb {
-    background: rgba(100,116,139,0.6);
-  }
-  .scrollbar-thin {
-    scrollbar-width: thin;
-  }
-
-  /* Image modal helpers */
-  .image-modal {
-    max-width: min(95vw, 80rem);
-    width: 100%;
-  }
-  .image-contain {
-    max-width: 95vw;
-    max-height: 80vh;
-    width: auto;
-    height: auto;
-    object-fit: contain;
-  }
-}
-
-/* Global base polish */
-@layer base {
-  html { scroll-behavior: smooth; }
-  body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
-  }
-  ::selection {
-    background-color: rgba(13, 148, 136, 0.18); /* teal-600 @ ~18% */
-    color: inherit;
   }
 }
