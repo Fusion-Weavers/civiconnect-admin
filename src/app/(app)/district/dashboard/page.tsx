@@ -17,232 +17,117 @@ import {
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { WorkerProfile, Issue } from "@/lib/types";
-
-// Mock data for demonstration
-const mockDistrictMetrics = {
-  totalWorkers: 8,
-  availableWorkers: 5,
-  activeIssues: 12,
-  completionRate: 87.5,
-  pendingVerification: 3,
-  completedToday: 7,
-  trend: "up" as const,
-};
-
-const mockWorkers: (WorkerProfile & { currentTask?: any })[] = [
-  {
-    employeeId: "worker-1",
-    name: "John Smith",
-    department: "Public Works",
-    position: "Field Technician",
-    phone: "+1 (555) 123-4567",
-    districtId: "district-1",
-    stateId: "state-1",
-    isVerified: true,
-    currentStatus: "busy",
-    activeTasksCount: 2,
-    completedTasksCount: 45,
-    averageCompletionTime: 18.5,
-    lastActivity: new Date(Date.now() - 30 * 60 * 1000),
-    createdAt: new Date("2024-01-15"),
-    currentTask: {
-      id: "task-1",
-      title: "Fix pothole on Main St",
-      location: "123 Main Street",
-      priority: "High",
-      assignedAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
-    },
-  },
-  {
-    employeeId: "worker-2",
-    name: "Sarah Johnson",
-    department: "Utilities",
-    position: "Senior Technician",
-    phone: "+1 (555) 234-5678",
-    districtId: "district-1",
-    stateId: "state-1",
-    isVerified: true,
-    currentStatus: "available",
-    activeTasksCount: 0,
-    completedTasksCount: 67,
-    averageCompletionTime: 14.2,
-    lastActivity: new Date(Date.now() - 15 * 60 * 1000),
-    createdAt: new Date("2024-01-20"),
-  },
-  {
-    employeeId: "worker-3",
-    name: "Mike Rodriguez",
-    department: "Parks & Recreation",
-    position: "Maintenance Worker",
-    phone: "+1 (555) 345-6789",
-    districtId: "district-1",
-    stateId: "state-1",
-    isVerified: true,
-    currentStatus: "available",
-    activeTasksCount: 1,
-    completedTasksCount: 32,
-    averageCompletionTime: 22.1,
-    lastActivity: new Date(Date.now() - 45 * 60 * 1000),
-    createdAt: new Date("2024-02-01"),
-  },
-  {
-    employeeId: "worker-4",
-    name: "Lisa Chen",
-    department: "Public Works",
-    position: "Field Technician",
-    phone: "+1 (555) 456-7890",
-    districtId: "district-1",
-    stateId: "state-1",
-    isVerified: true,
-    currentStatus: "offline",
-    activeTasksCount: 0,
-    completedTasksCount: 28,
-    averageCompletionTime: 19.8,
-    lastActivity: new Date(Date.now() - 4 * 60 * 60 * 1000),
-    createdAt: new Date("2024-01-25"),
-  },
-];
-
-const mockRecentActivity = [
-  {
-    id: "activity-1",
-    type: "task_completed" as const,
-    title: "Pothole repair completed",
-    description: "Worker completed pothole repair on Oak Avenue",
-    timestamp: new Date(Date.now() - 30 * 60 * 1000),
-    workerId: "worker-2",
-    workerName: "Sarah Johnson",
-    location: "456 Oak Avenue",
-    priority: "Medium" as const,
-  },
-  {
-    id: "activity-2",
-    type: "issue_reported" as const,
-    title: "New issue reported",
-    description: "Citizen reported broken streetlight",
-    timestamp: new Date(Date.now() - 45 * 60 * 1000),
-    location: "789 Pine Street",
-    priority: "High" as const,
-  },
-  {
-    id: "activity-3",
-    type: "task_assigned" as const,
-    title: "Task assigned to worker",
-    description: "Assigned water main repair to John Smith",
-    timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000),
-    workerId: "worker-1",
-    workerName: "John Smith",
-    location: "123 Main Street",
-    priority: "Critical" as const,
-  },
-  {
-    id: "activity-4",
-    type: "task_verified" as const,
-    title: "Task verification completed",
-    description: "Verified completion of park bench repair",
-    timestamp: new Date(Date.now() - 3 * 60 * 60 * 1000),
-    workerId: "worker-3",
-    workerName: "Mike Rodriguez",
-    location: "Central Park",
-    priority: "Low" as const,
-  },
-];
-
-const mockPriorityIssues: (Issue & {
-  urgencyScore?: number;
-  escalationLevel?: "normal" | "elevated" | "critical";
-  timeToDeadline?: number;
-})[] = [
-  {
-    id: "issue-1",
-    title: "Water main break on Main Street",
-    description: "Major water main break causing flooding",
-    category: "Utilities",
-    status: "Reported",
-    priority: "Critical",
-    location: {
-      address: "123 Main Street",
-      lat: 40.7128,
-      lng: -74.006,
-      districtId: "district-1",
-    },
-    images: [],
-    districtId: "district-1",
-    createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
-    updatedAt: new Date(),
-    userId: "citizen-1",
-    urgencyScore: 9,
-    escalationLevel: "critical",
-    timeToDeadline: 2,
-  },
-  {
-    id: "issue-2",
-    title: "Broken streetlight creating safety hazard",
-    description: "Streetlight out at busy intersection",
-    category: "PublicSafety",
-    status: "Assigned",
-    priority: "High",
-    location: {
-      address: "456 Oak Avenue",
-      lat: 40.713,
-      lng: -74.008,
-      districtId: "district-1",
-    },
-    images: [],
-    districtId: "district-1",
-    assignedTo: "worker-2",
-    assignedBy: "officer-1",
-    createdAt: new Date(Date.now() - 4 * 60 * 60 * 1000),
-    updatedAt: new Date(),
-    userId: "citizen-2",
-    urgencyScore: 7,
-    escalationLevel: "elevated",
-    timeToDeadline: 8,
-  },
-  {
-    id: "issue-3",
-    title: "Large pothole damaging vehicles",
-    description: "Deep pothole causing tire damage",
-    category: "PublicWorks",
-    status: "Reported",
-    priority: "High",
-    location: {
-      address: "789 Pine Street",
-      lat: 40.7125,
-      lng: -74.01,
-      districtId: "district-1",
-    },
-    images: [],
-    districtId: "district-1",
-    createdAt: new Date(Date.now() - 6 * 60 * 60 * 1000),
-    updatedAt: new Date(),
-    userId: "citizen-3",
-    urgencyScore: 6,
-    escalationLevel: "normal",
-  },
-];
+import {
+  DistrictDataService,
+  DistrictMetrics,
+  RecentActivity
+} from "@/lib/district-data-service";
 
 function DistrictDashboardContent() {
   const { user } = useAuth();
   const { toast } = useToast();
   const [dashboardLoading, setDashboardLoading] = useState(true);
+  const [metrics, setMetrics] = useState<DistrictMetrics>({
+    totalWorkers: 0,
+    availableWorkers: 0,
+    activeIssues: 0,
+    completionRate: 0,
+    pendingVerification: 0,
+    completedToday: 0,
+    trend: "stable",
+  });
+  const [workers, setWorkers] = useState<WorkerProfile[]>([]);
+  const [priorityIssues, setPriorityIssues] = useState<Issue[]>([]);
+  const [recentActivity, setRecentActivity] = useState<RecentActivity[]>([]);
 
   useEffect(() => {
-    // Simulate loading dashboard data
+    if (!user?.districtId) {
+      setDashboardLoading(false);
+      return;
+    }
+
     const loadDashboardData = async () => {
       setDashboardLoading(true);
-      // Simulate API call delay
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      setDashboardLoading(false);
+
+      try {
+        // Load all data in parallel for better performance
+        const [districtMetrics, districtWorkers, districtPriorityIssues, districtActivity] = await Promise.all([
+          DistrictDataService.getDistrictMetrics(user.districtId!),
+          DistrictDataService.getDistrictWorkers(user.districtId!),
+          DistrictDataService.getPriorityIssues(user.districtId!),
+          DistrictDataService.getRecentActivity(user.districtId!, 10),
+        ]);
+
+        setMetrics(districtMetrics);
+        setWorkers(districtWorkers);
+        setPriorityIssues(districtPriorityIssues);
+        setRecentActivity(districtActivity);
+      } catch (error) {
+        console.error("Error loading dashboard data:", error);
+        toast({
+          title: "Error Loading Dashboard",
+          description: "Failed to load dashboard data. Please try again.",
+          variant: "destructive",
+        });
+      } finally {
+        setDashboardLoading(false);
+      }
     };
 
-    if (user) {
-      loadDashboardData();
-    }
-  }, [user]);
+    // Initial load
+    loadDashboardData();
+
+    // Set up real-time subscriptions for live updates
+    const unsubscribeMetrics = DistrictDataService.subscribeToDistrictMetrics(
+      user.districtId,
+      setMetrics
+    );
+
+    const unsubscribeWorkers = DistrictDataService.subscribeToWorkers(
+      user.districtId,
+      setWorkers
+    );
+
+    const unsubscribeIssues = DistrictDataService.subscribeToIssues(
+      user.districtId,
+      (issues) => {
+        // Filter for priority issues
+        const highPriorityIssues = issues.filter(
+          issue =>
+            ["High", "Critical"].includes(issue.priority) &&
+            ["Reported", "Assigned", "In Progress"].includes(issue.status)
+        ).slice(0, 10);
+        setPriorityIssues(highPriorityIssues);
+      }
+    );
+
+    // Cleanup subscriptions on unmount
+    return () => {
+      unsubscribeMetrics();
+      unsubscribeWorkers();
+      unsubscribeIssues();
+    };
+  }, [user?.districtId, toast]);
+
+  // Refresh activity feed every 30 seconds
+  useEffect(() => {
+    if (!user?.districtId) return;
+
+    const refreshActivity = async () => {
+      try {
+        const activity = await DistrictDataService.getRecentActivity(user.districtId!, 10);
+        setRecentActivity(activity);
+      } catch (error) {
+        console.error("Error refreshing activity:", error);
+      }
+    };
+
+    const interval = setInterval(refreshActivity, 30000); // 30 seconds
+    return () => clearInterval(interval);
+  }, [user?.districtId]);
 
   const handleMessageWorker = (workerId: string) => {
-    const worker = mockWorkers.find((w) => w.employeeId === workerId);
+    const worker = workers.find((w) => w.employeeId === workerId);
     toast({
       title: "Message Worker",
       description: `Opening message interface for ${worker?.name || "worker"}`,
@@ -250,7 +135,7 @@ function DistrictDashboardContent() {
   };
 
   const handleViewWorkerDetails = (workerId: string) => {
-    const worker = mockWorkers.find((w) => w.employeeId === workerId);
+    const worker = workers.find((w) => w.employeeId === workerId);
     toast({
       title: "Worker Details",
       description: `Viewing detailed profile for ${worker?.name || "worker"}`,
@@ -264,12 +149,39 @@ function DistrictDashboardContent() {
     });
   };
 
-  const handleAssignIssue = (issueId: string) => {
+  const handleAssignIssue = async (issueId: string) => {
+    if (!user?.id) {
+      toast({
+        title: "Error",
+        description: "User not authenticated",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // For now, just show the toast. In a real implementation, 
+    // you would open a modal to select a worker and assign the issue
     toast({
       title: "Assign Issue",
       description: `Opening task assignment interface for issue ${issueId}`,
     });
   };
+
+  // Show loading state
+  if (!user) {
+    return <div className="p-4">Loading...</div>;
+  }
+
+  if (!user.districtId) {
+    return (
+      <div className="p-4">
+        <div className="text-center">
+          <h2 className="text-lg font-semibold text-gray-900">No District Assigned</h2>
+          <p className="text-gray-600">You are not currently assigned to a district. Please contact your administrator.</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -287,9 +199,9 @@ function DistrictDashboardContent() {
       </div>
 
       {/* Overview Cards */}
-      <LazyComponentWrapper fallbackType="dashboard">
+      <LazyComponentWrapper fallbackType="component">
         <DistrictOverviewCards
-          metrics={mockDistrictMetrics}
+          metrics={metrics}
           loading={dashboardLoading}
         />
       </LazyComponentWrapper>
@@ -297,7 +209,15 @@ function DistrictDashboardContent() {
       {/* Priority Issues Alert */}
       <LazyComponentWrapper fallbackType="component">
         <PriorityIssuesAlert
-          issues={mockPriorityIssues}
+          issues={priorityIssues.map(issue => ({
+            ...issue,
+            urgencyScore: issue.priority === "Critical" ? 9 :
+              issue.priority === "High" ? 7 : 5,
+            escalationLevel: issue.priority === "Critical" ? "critical" as const :
+              issue.priority === "High" ? "elevated" as const : "normal" as const,
+            timeToDeadline: issue.priority === "Critical" ? 2 :
+              issue.priority === "High" ? 8 : 24,
+          }))}
           loading={dashboardLoading}
           onViewIssue={handleViewIssue}
           onAssignIssue={handleAssignIssue}
@@ -308,7 +228,7 @@ function DistrictDashboardContent() {
         {/* Recent Activity Feed */}
         <LazyComponentWrapper fallbackType="component">
           <RecentActivityFeed
-            activities={mockRecentActivity}
+            activities={recentActivity}
             loading={dashboardLoading}
           />
         </LazyComponentWrapper>
@@ -316,7 +236,20 @@ function DistrictDashboardContent() {
         {/* Worker Status Grid */}
         <LazyComponentWrapper fallbackType="component">
           <WorkerStatusGrid
-            workers={mockWorkers}
+            workers={workers.map(worker => {
+              // Find current task for the worker if they have active tasks
+              const hasActiveTask = worker.activeTasksCount > 0;
+              return {
+                ...worker,
+                currentTask: hasActiveTask ? {
+                  id: "task-placeholder",
+                  title: `${worker.activeTasksCount} active task${worker.activeTasksCount > 1 ? 's' : ''}`,
+                  location: "Various locations",
+                  priority: "Medium" as const,
+                  assignedAt: new Date(worker.lastActivity),
+                } : undefined,
+              };
+            })}
             loading={dashboardLoading}
             onMessageWorker={handleMessageWorker}
             onViewWorkerDetails={handleViewWorkerDetails}

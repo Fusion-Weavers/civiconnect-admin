@@ -1,6 +1,6 @@
 # CiviConnect Worker App - Code Implementation Examples
 
-## 🔥 Firebase Configuration
+## 🔥 Firebase Configuration (EXACT Match)
 
 ### Firebase Config (firebase.ts)
 ```typescript
@@ -9,14 +9,15 @@ import { getFirestore } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 import { getAuth } from 'firebase/auth';
 
-// Use the SAME Firebase config as the admin dashboard
+// Use the EXACT same Firebase config as the admin dashboard
 const firebaseConfig = {
-  apiKey: "your-api-key",
-  authDomain: "your-project.firebaseapp.com",
-  projectId: "your-project-id",
-  storageBucket: "your-project.appspot.com",
-  messagingSenderId: "123456789",
-  appId: "your-app-id"
+  apiKey: "AIzaSyC5QO4bmKtPAcdC6kOPVJXfx41AT4Lvmrc",
+  authDomain: "civic-report-35938.firebaseapp.com",
+  projectId: "civic-report-35938",
+  storageBucket: "civic-report-35938.firebasestorage.app",
+  messagingSenderId: "775694316768",
+  appId: "1:775694316768:web:672e202b7f1d4ad3f44c85",
+  measurementId: "G-9F0W90VFEN"
 };
 
 const app = initializeApp(firebaseConfig);
@@ -38,11 +39,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 interface WorkerProfile {
   employeeId: string;
   name: string;
+  email: string;                   // Added email field
   department: string;
   position: string;
   phone: string;
-  districtId: string;
-  stateId: string;
+  districtId: string;             // e.g., "WB_kolkata" 
+  stateId: string;                // e.g., "WB_admin"
   isVerified: boolean;
   currentStatus: 'available' | 'busy' | 'offline';
   activeTasksCount: number;
@@ -50,12 +52,13 @@ interface WorkerProfile {
   averageCompletionTime: number;
   lastActivity: Date;
   createdAt: Date;
+  uid?: string;                   // Firebase Auth UID (optional)
 }
 
 export class WorkerAuthService {
   static async login(employeeId: string, password: string): Promise<WorkerProfile> {
     try {
-      // Get worker profile from Firestore
+      // Get worker profile from Firestore using employeeId as document ID
       const workerDoc = await getDoc(doc(db, 'workers', employeeId));
       
       if (!workerDoc.exists()) {
@@ -68,8 +71,7 @@ export class WorkerAuthService {
         throw new Error('Your account is not verified. Contact your supervisor.');
       }
       
-      // Simple password validation (in production, use proper auth)
-      // For now, we'll use a default password or integrate with Firebase Auth
+      // Password validation (production: use Firebase Auth)
       const validPassword = this.validatePassword(password, employeeId);
       if (!validPassword) {
         throw new Error('Invalid password.');
@@ -82,7 +84,10 @@ export class WorkerAuthService {
       });
       
       // Store worker data locally
-      await AsyncStorage.setItem('worker_profile', JSON.stringify(workerData));
+      await AsyncStorage.setItem('worker_profile', JSON.stringify({
+        ...workerData,
+        employeeId // Ensure employeeId is included
+      }));
       await AsyncStorage.setItem('worker_logged_in', 'true');
       
       return workerData;
@@ -120,9 +125,8 @@ export class WorkerAuthService {
   }
   
   private static validatePassword(password: string, employeeId: string): boolean {
-    // Simple validation - in production, use proper authentication
-    // You could use Firebase Auth or your own backend authentication
-    return password === 'worker123' || password === `${employeeId}@2024`;
+    // Match the seeded password from your project
+    return password === 'Worker@123' || password === 'worker123';
   }
 }
 ```
@@ -145,11 +149,14 @@ import {
 } from 'firebase/firestore';
 import { db } from '../config/firebase';
 
-interface Issue {
+interface Report {
   id: string;
   title: string;
   description: string;
-  category: string;
+  category: {
+    main: string;
+    sub?: string;
+  } | string;                    // Handle both nested and flat structures
   status: string;
   priority: 'Low' | 'Medium' | 'High' | 'Critical';
   location: {
@@ -158,36 +165,58 @@ interface Issue {
     lng: number;
     districtId: string;
   };
-  images: string[];
+  attachments: string[];         // Primary image field
+  images?: string[];             // Legacy field (fallback)
   assignedTo?: string;
   assignedAt?: Date;
+  completedAt?: Date;
   completionImages?: string[];
   completionNotes?: string;
   createdAt: Date;
   updatedAt: Date;
+  userId: string;
+  districtId: string;
+  stateId?: string;
 }
 
 export class TaskService {
-  // Get all tasks assigned to worker
-  static async getAssignedTasks(workerId: string): Promise<Issue[]> {
+  // CRITICAL: Use "reports" collection, not "issues"!
+  static async getAssignedTasks(workerId: string): Promise<Report[]> {
     try {
       const q = query(
-        collection(db, 'issues'),
+        collection(db, 'reports'), // <- MUST be "reports"
         where('assignedTo', '==', workerId),
         where('status', 'in', ['Assigned', 'In Progress']),
-        orderBy('priority', 'desc'),
-        orderBy('assignedAt', 'desc')
+        orderBy('createdAt', 'desc')
       );
       
       const querySnapshot = await getDocs(q);
-      return querySnapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data(),
-        // Convert Firestore timestamps to Date objects
-        createdAt: doc.data().createdAt?.toDate() || new Date(),
-        updatedAt: doc.data().updatedAt?.toDate() || new Date(),
-        assignedAt: doc.data().assignedAt?.toDate()
-      } as Issue));
+      return querySnapshot.docs.map(doc => {
+        const data = doc.data();
+        
+        // Handle nested category structure from your Firebase
+        const category = typeof data.category === 'object' && data.category?.main 
+          ? data.category.main 
+          : (data.category || 'Other');
+        
+        return {
+          id: doc.id,
+          title: data.title || 'Untitled Task',
+          description: data.description || 'No description',
+          category,
+          status: data.status || 'Assigned',
+          priority: data.priority || 'Medium',
+          location: data.location || { address: 'Unknown', lat: 0, lng: 0, districtId: '' },
+          attachments: data.attachments || data.images || [], // Handle both fields
+          assignedTo: data.assignedTo,
+          assignedAt: data.assignedAt?.toDate?.() || null,
+          createdAt: data.createdAt?.toDate?.() || new Date(),
+          updatedAt: data.updatedAt?.toDate?.() || new Date(),
+          userId: data.userId || data.reporterId || 'unknown',
+          districtId: data.districtId || '',
+          stateId: data.stateId
+        } as Report;
+      });
       
     } catch (error) {
       console.error('Error fetching tasks:', error);
@@ -196,9 +225,9 @@ export class TaskService {
   }
   
   // Start working on a task
-  static async startTask(issueId: string, workerId: string): Promise<void> {
+  static async startTask(reportId: string, workerId: string): Promise<void> {
     try {
-      await updateDoc(doc(db, 'issues', issueId), {
+      await updateDoc(doc(db, 'reports', reportId), { // <- "reports"
         status: 'In Progress',
         updatedAt: new Date()
       });
@@ -215,9 +244,9 @@ export class TaskService {
     }
   }
   
-  // Complete a task
+  // Complete a task with proof of work
   static async completeTask(
-    issueId: string, 
+    reportId: string, 
     workerId: string, 
     completionData: {
       completionImages: string[];
@@ -225,8 +254,8 @@ export class TaskService {
     }
   ): Promise<void> {
     try {
-      // Update issue
-      await updateDoc(doc(db, 'issues', issueId), {
+      // Update report in "reports" collection
+      await updateDoc(doc(db, 'reports', reportId), { // <- "reports"
         status: 'Completed',
         completedBy: workerId,
         completedAt: new Date(),
@@ -241,13 +270,14 @@ export class TaskService {
       
       if (workerDoc.exists()) {
         const workerData = workerDoc.data();
-        const newActiveCount = Math.max(0, workerData.activeTasksCount - 1);
+        const newActiveCount = Math.max(0, (workerData.activeTasksCount || 1) - 1);
+        const newCompletedCount = (workerData.completedTasksCount || 0) + 1;
         
         await updateDoc(workerRef, {
           activeTasksCount: newActiveCount,
-          completedTasksCount: workerData.completedTasksCount + 1,
-          lastActivity: new Date(),
-          currentStatus: newActiveCount > 0 ? 'busy' : 'available'
+          completedTasksCount: newCompletedCount,
+          currentStatus: newActiveCount === 0 ? 'available' : 'busy',
+          lastActivity: new Date()
         });
       }
       
@@ -260,24 +290,45 @@ export class TaskService {
   // Subscribe to real-time task updates
   static subscribeToTasks(
     workerId: string,
-    callback: (tasks: Issue[]) => void
+    callback: (tasks: Report[]) => void
   ): () => void {
     const q = query(
-      collection(db, 'issues'),
+      collection(db, 'reports'), // <- "reports"
       where('assignedTo', '==', workerId),
       where('status', 'in', ['Assigned', 'In Progress'])
     );
     
     return onSnapshot(q, (snapshot) => {
-      const tasks = snapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data(),
-        createdAt: doc.data().createdAt?.toDate() || new Date(),
-        updatedAt: doc.data().updatedAt?.toDate() || new Date(),
-        assignedAt: doc.data().assignedAt?.toDate()
-      } as Issue));
+      const tasks = snapshot.docs.map(doc => {
+        const data = doc.data();
+        
+        // Handle category structure
+        const category = typeof data.category === 'object' && data.category?.main 
+          ? data.category.main 
+          : (data.category || 'Other');
+        
+        return {
+          id: doc.id,
+          title: data.title || 'Untitled Task',
+          description: data.description || 'No description',
+          category,
+          status: data.status,
+          priority: data.priority || 'Medium',
+          location: data.location,
+          attachments: data.attachments || data.images || [],
+          assignedTo: data.assignedTo,
+          assignedAt: data.assignedAt?.toDate?.() || null,
+          createdAt: data.createdAt?.toDate?.() || new Date(),
+          updatedAt: data.updatedAt?.toDate?.() || new Date(),
+          userId: data.userId || data.reporterId,
+          districtId: data.districtId,
+          stateId: data.stateId
+        } as Report;
+      });
       
       callback(tasks);
+    }, (error) => {
+      console.error('Real-time task subscription error:', error);
     });
   }
 }
@@ -303,7 +354,7 @@ import { db } from '../config/firebase';
 interface WorkerNotification {
   id: string;
   workerId: string;
-  issueId: string;
+  reportId: string;             // Changed from issueId to reportId
   type: 'task_assigned' | 'task_approved' | 'task_rejected' | 'rework_requested' | 'new_message';
   title: string;
   message: string;
@@ -402,7 +453,7 @@ import { storage } from '../config/firebase';
 export class ImageService {
   static async uploadCompletionImage(
     workerId: string, 
-    issueId: string, 
+    reportId: string,         // Changed from issueId to reportId
     imageUri: string, 
     imageIndex: number
   ): Promise<string> {
@@ -413,7 +464,7 @@ export class ImageService {
       
       // Create storage reference
       const timestamp = Date.now();
-      const filename = `completion-images/${workerId}/${issueId}/image_${imageIndex}_${timestamp}.jpg`;
+      const filename = `completion-images/${workerId}/${reportId}/image_${imageIndex}_${timestamp}.jpg`;
       const storageRef = ref(storage, filename);
       
       // Upload image
@@ -431,11 +482,11 @@ export class ImageService {
   
   static async uploadMultipleImages(
     workerId: string,
-    issueId: string,
+    reportId: string,        // Changed from issueId to reportId
     imageUris: string[]
   ): Promise<string[]> {
     const uploadPromises = imageUris.map((uri, index) => 
-      this.uploadCompletionImage(workerId, issueId, uri, index)
+      this.uploadCompletionImage(workerId, reportId, uri, index)
     );
     
     return Promise.all(uploadPromises);
