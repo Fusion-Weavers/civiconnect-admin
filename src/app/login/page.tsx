@@ -4,7 +4,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { signInWithEmailAndPassword } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { auth, db } from '@/lib/firebase';
+import { collection, query, where, getDocs } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -25,11 +26,34 @@ export default function LoginPage() {
     if (loading) return; // Prevent double submit
     setLoading(true);
     try {
-      await signInWithEmailAndPassword(auth, email, password);
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      const firebaseUser = userCredential.user;
+      
+      // Get user role from Firestore before redirecting
+      const usersQuery = query(
+        collection(db, "users"),
+        where("uid", "==", firebaseUser.uid)
+      );
+      const usersSnapshot = await getDocs(usersQuery);
+      
+      let userRole = null;
+      if (!usersSnapshot.empty) {
+        const userData = usersSnapshot.docs[0].data();
+        userRole = userData.role;
+      }
+      
+      // Set cookies
       document.cookie = `firebase-auth-token=true; path=/; max-age=3600; SameSite=Lax`;
-      setTimeout(() => {
-        window.location.href = '/dashboard';
-      }, 200);
+      document.cookie = `user-role=${userRole}; path=/; max-age=3600; SameSite=Lax`;
+      
+      // Immediate redirect based on role - no timeout to prevent lag
+      if (userRole === 'state_admin') {
+        window.location.replace('/state/dashboard');
+      } else if (userRole === 'district_officer') {
+        window.location.replace('/district/dashboard');
+      } else {
+        window.location.replace('/dashboard');
+      }
     } catch (error) {
       console.error('Login failed:', error);
       toast({
@@ -63,12 +87,6 @@ export default function LoginPage() {
                 <span className="flex-1 text-center py-3 px-6 text-sm font-semibold text-white bg-primary rounded-lg shadow-sm">
                   Login
                 </span>
-                <Link 
-                  href="/register" 
-                  className="flex-1 text-center py-3 px-6 text-sm font-semibold text-gray-500 hover:text-gray-700 rounded-lg transition-all duration-200"
-                >
-                  Sign up
-                </Link>
               </div>
               <form onSubmit={handleLogin} className="space-y-6">
                 <div className="space-y-3">
@@ -101,8 +119,8 @@ export default function LoginPage() {
                   </Link>
                 </div>
                 <Button 
-                  type="submit" 
-                  className="w-full h-12 bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-white rounded-xl text-base font-semibold shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-200 mt-8" 
+                  type="submit"
+                  className="mx-auto block w-3/4 h-12 bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-white rounded-xl text-base font-semibold shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-200 mt-8"
                   disabled={loading}
                 >
                   {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -110,10 +128,7 @@ export default function LoginPage() {
                 </Button>
               </form>
               <div className="mt-8 text-center">
-                <span className="text-sm text-gray-500">Don't have an account? </span>
-                <Link href="/register" className="text-sm font-semibold text-primary hover:text-primary/80 transition-colors duration-200">
-                  Create one here
-                </Link>
+                {/* Sign up link removed */}
               </div>
             </div>
           </div>

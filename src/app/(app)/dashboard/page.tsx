@@ -122,62 +122,25 @@ export default function DashboardPage() {
   const [departments, setDepartments] = useState<Department[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Optimized data loading with reduced Firebase listeners
-  const loadData = useCallback(() => {
-    if (!user) return;
+  useEffect(() => {
+    // Listener for all issues for stats
+    const allIssuesUnsubscribe = onSnapshot(collection(db, 'reports'), (snapshot) => {
+      const issuesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Issue));
+      setAllIssues(issuesData);
+      setLoading(false);
+    });
 
-    let activeListeners = 0;
+    // Listener for recent issues for the activity table
+    const recentIssuesQuery = query(collection(db, 'reports'), orderBy('createdAt', 'desc'), limit(7));
+    const recentIssuesUnsubscribe = onSnapshot(recentIssuesQuery, (snapshot) => {
+      const issuesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Issue));
+      setRecentIssues(issuesData);
+    });
 
-    // Priority 1: Issues data (most important)
-    const allIssuesUnsubscribe = onSnapshot(
-      collection(db, 'reports'),
-      (snapshot) => {
-        const issuesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Issue));
-        setAllIssues(issuesData);
-        activeListeners--;
-        if (activeListeners === 0) setLoading(false);
-      },
-      (error) => {
-        console.warn("Issues listener error:", error);
-        activeListeners--;
-        if (activeListeners === 0) setLoading(false);
-      }
-    );
-    activeListeners++;
-
-    // Priority 2: Recent issues (limited query)
-    const recentIssuesQuery = query(
-      collection(db, 'reports'),
-      orderBy('createdAt', 'desc'),
-      limit(10) // Reduced from default
-    );
-    const recentIssuesUnsubscribe = onSnapshot(
-      recentIssuesQuery,
-      (snapshot) => {
-        const issuesData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Issue));
-        setRecentIssues(issuesData);
-        activeListeners--;
-        if (activeListeners === 0) setLoading(false);
-      },
-      (error) => {
-        console.warn("Recent issues listener error:", error);
-        activeListeners--;
-        if (activeListeners === 0) setLoading(false);
-      }
-    );
-    activeListeners++;
-
-    // Delayed loading for non-critical data
-    const userTimeout = setTimeout(() => {
-      const usersUnsubscribe = onSnapshot(
-        collection(db, 'users'),
-        (snapshot) => {
-          const usersData = snapshot.docs.map(doc => doc.data() as User);
-          setUsers(usersData);
-        },
-        (error) => console.warn("Users listener error:", error)
-      );
-    }, 500);
+    const usersUnsubscribe = onSnapshot(collection(db, 'users'), (snapshot) => {
+      const usersData = snapshot.docs.map(doc => doc.data() as User);
+      setUsers(usersData);
+    });
 
     const deptTimeout = setTimeout(() => {
       const departmentsUnsubscribe = onSnapshot(

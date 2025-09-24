@@ -34,6 +34,17 @@ export function middleware(request: NextRequest) {
     pathname.startsWith(path)
   );
 
+  // Handle root path redirect for logged in users
+  if (isLoggedIn && pathname === "/") {
+    if (userRole === "state_admin") {
+      return NextResponse.redirect(new URL("/state/dashboard", request.url));
+    } else if (userRole === "district_officer") {
+      return NextResponse.redirect(new URL("/district/dashboard", request.url));
+    } else {
+      return NextResponse.redirect(new URL("/dashboard", request.url));
+    }
+  }
+
   // If the user is logged in and tries to access a public route, redirect based on role
   if (isLoggedIn && isPublicRoute) {
     // Redirect to appropriate dashboard based on role
@@ -54,6 +65,16 @@ export function middleware(request: NextRequest) {
 
   // Role-based access control for protected routes
   if (isLoggedIn) {
+    // Prevent state admins from accessing main dashboard
+    if (pathname === "/dashboard" && userRole === "state_admin") {
+      return NextResponse.redirect(new URL("/state/dashboard", request.url));
+    }
+    
+    // Prevent district officers from accessing main dashboard
+    if (pathname === "/dashboard" && userRole === "district_officer") {
+      return NextResponse.redirect(new URL("/district/dashboard", request.url));
+    }
+
     // State admin routes - only accessible by state_admin role
     if (isStateAdminRoute && userRole !== "state_admin") {
       // Redirect to appropriate dashboard or show access denied

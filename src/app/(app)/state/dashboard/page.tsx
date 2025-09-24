@@ -217,39 +217,138 @@ function StateDashboardContent() {
   };
 
   return (
-    <div className="space-y-8">
-      <div className="flex items-center justify-between">
-        <div className="text-sm text-muted-foreground">
-          Welcome back, {user?.name}
-        </div>
-        <div className="flex gap-2">
-          <SeedStateAdminsButton />
-          <SeedDistrictOfficersButton />
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-slate-50 dark:from-slate-950 dark:via-slate-900 dark:to-gray-900">
+      {/* Modern header with enhanced typography */}
+      <div className="px-6 pt-6 pb-4">
+        <div className="flex items-center justify-between">
+          <div className="space-y-1">
+            <div className="flex items-center gap-3">
+             
+              <h1 className="text-3xl font-bold bg-gradient-to-r from-gray-900 via-slate-800 to-gray-700 dark:from-white dark:via-slate-100 dark:to-gray-200 bg-clip-text text-transparent tracking-tight">
+                State Admin Dashboard
+              </h1>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 px-3 py-1.5 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
+              <div className="h-2 w-2 bg-green-500 rounded-full animate-pulse"></div>
+              <span className="text-xs font-medium text-green-700 dark:text-green-400">Live Data</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <SeedStateAdminsButton />
+              <SeedDistrictOfficersButton />
+            </div>
+          </div>
         </div>
       </div>
-
-      {/* Overview Cards - Lazy loaded with error boundary */}
-      <LazyComponentWrapper fallbackType="component">
-        <LazyStateOverviewCards data={overviewData} loading={districtsLoading || issuesLoading || analyticsLoading} />
-      </LazyComponentWrapper>
-
-      {/* District Performance Table - Lazy loaded with error boundary */}
-      <LazyComponentWrapper fallbackType="table">
-        <LazyDistrictPerformanceTable
-          data={districtData}
-          loading={districtsLoading || issuesLoading || analyticsLoading}
-          onViewDistrict={handleViewDistrict}
-        />
-      </LazyComponentWrapper>
-
-      {/* State Issues Map - Lazy loaded with error boundary */}
-      <LazyComponentWrapper fallbackType="map">
-        <LazyStateIssuesMap
-          issues={issuesData}
-          loading={issuesLoading}
-          onIssueSelect={handleIssueSelect}
-        />
-      </LazyComponentWrapper>
+      
+      {/* Main content with minimal spacing */}
+      <div className="px-6 py-4 space-y-6">
+        {/* Clean stats cards */}
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <LazyComponentWrapper fallbackType="component">
+            <LazyStateOverviewCards data={overviewData} loading={districtsLoading || issuesLoading || analyticsLoading} />
+          </LazyComponentWrapper>
+        </div>
+        
+        {/* Content sections with minimal design */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-7">
+          {/* District Performance - Modern Overview */}
+          <div className="lg:col-span-4">
+            <div className="relative group bg-white dark:bg-slate-900 rounded-2xl border border-gray-200/60 dark:border-slate-700/60 shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden">
+              {/* Modern gradient accent */}
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500"></div>
+              
+              {/* Subtle background pattern */}
+              <div className="absolute inset-0 bg-gradient-to-br from-blue-50/30 via-transparent to-indigo-50/20 dark:from-slate-800/20 dark:via-transparent dark:to-slate-700/10"></div>
+              
+              <div className="relative p-7">
+                <div className="flex items-start justify-between mb-6">
+                  <div className="flex items-center gap-4">
+                    {/* Modern icon with gradient background */}
+                    <div className="flex-shrink-0 h-14 w-14 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-200">
+                      <svg className="h-7 w-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                      </svg>
+                    </div>
+                    <div className="space-y-1">
+                      <h2 className="text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 dark:from-white dark:to-gray-200 bg-clip-text text-transparent">
+                        District Performance Overview
+                      </h2>
+                      <p className="text-sm text-gray-600 dark:text-gray-400 font-medium">
+                        Real-time analytics • Performance metrics • District insights
+                      </p>
+                    </div>
+                  </div>
+                  
+                  {/* Performance indicator */}
+                  <div className="flex items-center gap-2 px-3 py-1.5 bg-emerald-50 dark:bg-emerald-900/20 rounded-full border border-emerald-200 dark:border-emerald-800">
+                    <div className="h-2 w-2 bg-emerald-500 rounded-full animate-pulse"></div>
+                    <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">Live Updates</span>
+                  </div>
+                </div>
+                
+                {/* Enhanced table container */}
+                <div className="relative">
+                  <LazyComponentWrapper fallbackType="table">
+                    <LazyDistrictPerformanceTable
+                      data={districtData}
+                      loading={districtsLoading || issuesLoading || analyticsLoading}
+                      onViewDistrict={handleViewDistrict}
+                    />
+                  </LazyComponentWrapper>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          {/* Issues Map - Modern Overview */}
+          <div className="lg:col-span-3">
+            <div className="relative group bg-white dark:bg-slate-900 rounded-2xl border border-gray-200/60 dark:border-slate-700/60 shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden min-h-[640px]">
+              {/* Modern gradient accent */}
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500"></div>
+              {/* Subtle background pattern */}
+              <div className="absolute inset-0 bg-gradient-to-br from-blue-50/30 via-transparent to-indigo-50/20 dark:from-slate-800/20 dark:via-transparent dark:to-slate-700/10"></div>
+              <div className="relative p-7">
+                <div className="flex items-start justify-between mb-6">
+                  <div className="flex items-center gap-4">
+                    {/* Modern icon with gradient background */}
+                    <div className="flex-shrink-0 h-14 w-14 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-200">
+                      <svg className="h-7 w-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                      </svg>
+                    </div>
+                    <div className="space-y-1">
+                      <h2 className="text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 dark:from-white dark:to-gray-200 bg-clip-text text-transparent">
+                        Issues Map Overview
+                      </h2>
+                      <p className="text-sm text-gray-600 dark:text-gray-400 font-medium">
+                        Real-time locations • Issue status • State insights
+                      </p>
+                    </div>
+                  </div>
+                  {/* Performance indicator */}
+                  <div className="flex items-center gap-2 px-3 py-1.5 bg-emerald-50 dark:bg-emerald-900/20 rounded-full border border-emerald-200 dark:border-emerald-800">
+                    <div className="h-2 w-2 bg-emerald-500 rounded-full animate-pulse"></div>
+                    <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">Live Updates</span>
+                  </div>
+                </div>
+                {/* Enhanced map container */}
+                <div className="relative">
+                  <LazyComponentWrapper fallbackType="map">
+                    <LazyStateIssuesMap
+                      issues={issuesData}
+                      loading={issuesLoading}
+                      onIssueSelect={handleIssueSelect}
+                    />
+                  </LazyComponentWrapper>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -257,10 +356,7 @@ function StateDashboardContent() {
 // Export the protected component
 export default withRoleProtection(
   () => (
-    <DashboardPageWrapper
-      title="State Admin Dashboard"
-      description="Monitor and manage all districts in your state"
-    >
+    <DashboardPageWrapper title="">
       <StateDashboardContent />
     </DashboardPageWrapper>
   ),
