@@ -177,8 +177,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const { theme, toggleTheme } = useTheme();
   return (
-    <div className="flex min-h-screen w-full flex-col bg-muted/40">
-      <header className="sticky top-0 flex h-16 items-center justify-between border-b border-gray-200 dark:border-gray-800 bg-white/70 dark:bg-slate-900/80 backdrop-blur-md shadow-md z-50 px-4 md:px-6">
+    <div className="flex min-h-screen w-full flex-col">
+      <header className="sticky top-0 flex h-16 items-center justify-between border-b border-slate-200/60 dark:border-slate-700/60 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl shadow-sm z-50 px-4 md:px-6">
         {/* Left side: Logo & Mobile Menu */}
         <div className="flex items-center gap-4">
           <nav className="flex items-center gap-6 text-lg font-medium">
@@ -318,10 +318,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           />
         </div>
       </header>
-      <main className="flex-1 p-4 sm:px-6 sm:py-0">
-        <Breadcrumbs />
-        {children}
-      </main>
+      <main className="flex-1 overflow-hidden">{children}</main>
     </div>
   );
 }

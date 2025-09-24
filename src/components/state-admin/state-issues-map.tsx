@@ -150,21 +150,18 @@ export function StateIssuesMap({
 
   if (issues.length === 0) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>State-wide Issues Map</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="relative h-96 w-full bg-muted rounded-lg flex flex-col items-center justify-center text-center">
-            <MapPin className="h-12 w-12 text-muted-foreground mb-4" />
-            <h3 className="font-semibold">No Issues to Display</h3>
-            <p className="text-sm text-muted-foreground">
-              There are currently no issues with location data to show on the
-              map.
-            </p>
-          </div>
-        </CardContent>
-      </Card>
+      <div className="rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 flex flex-col items-center justify-center p-8 text-center min-h-[500px]">
+        <MapPin className="h-12 w-12 text-blue-400 dark:text-blue-300 mb-4" />
+        <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
+          No Issues to Display
+        </h3>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">
+          There are currently no issues with location data to show on the map.
+        </p>
+        <span className="inline-block px-3 py-1 text-xs rounded-full bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 font-medium">
+          State-wide Issues Map
+        </span>
+      </div>
     );
   }
 
