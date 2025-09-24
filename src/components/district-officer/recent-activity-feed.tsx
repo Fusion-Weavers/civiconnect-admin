@@ -12,6 +12,7 @@ import {
   UserCheck,
   MapPin,
   Camera,
+  Activity,
 } from "lucide-react";
 
 interface ActivityItem {
@@ -44,30 +45,7 @@ export function RecentActivityFeed({
   loading = false,
   maxItems = 10,
 }: RecentActivityFeedProps) {
-  if (loading) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Recent Activity</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            {[...Array(5)].map((_, i) => (
-              <div key={i} className="flex items-start space-x-3 animate-pulse">
-                <div className="w-8 h-8 bg-gray-200 rounded-full"></div>
-                <div className="flex-1 space-y-2">
-                  <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-                  <div className="h-3 bg-gray-200 rounded w-1/2"></div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  const getActivityIcon = (type: ActivityItem["type"]) => {
+  const getActivityIcon = (type: string) => {
     switch (type) {
       case "issue_reported":
         return <AlertCircle className="h-4 w-4 text-orange-500" />;
@@ -101,14 +79,42 @@ export function RecentActivityFeed({
 
   const displayedActivities = activities.slice(0, maxItems);
 
+  if (loading) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <span className="flex items-center gap-2">
+              <Activity className="h-5 w-5 text-green-600" />
+              Live Activity Feed
+            </span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            {[...Array(5)].map((_, i) => (
+              <div key={i} className="flex items-start space-x-3 animate-pulse">
+                <div className="w-8 h-8 bg-gray-200 rounded-full"></div>
+                <div className="flex-1 space-y-2">
+                  <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+                  <div className="h-3 bg-gray-200 rounded w-1/2"></div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center justify-between">
-          Recent Activity
-          <Badge variant="outline" className="text-xs">
-            {activities.length} updates
-          </Badge>
+        <CardTitle>
+          <span className="flex items-center gap-2">
+            <Activity className="h-5 w-5 text-green-600" />
+            Live Activity Feed
+          </span>
         </CardTitle>
       </CardHeader>
       <CardContent>

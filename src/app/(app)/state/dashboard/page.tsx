@@ -356,9 +356,9 @@ function StateDashboardContent() {
 // Export the protected component
 export default withRoleProtection(
   () => (
-    <DashboardPageWrapper title="">
+    
       <StateDashboardContent />
-    </DashboardPageWrapper>
+    
   ),
   ["state_admin"],
   "StateDashboard"
