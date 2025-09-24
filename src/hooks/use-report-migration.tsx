@@ -52,7 +52,7 @@ export function useReportMigration() {
             );
 
             const querySnapshot = await getDocs(migrationQuery);
-            
+
             // Filter for reports without district assignment
             const reportsToProcess = querySnapshot.docs.filter(doc => {
                 const data = doc.data();

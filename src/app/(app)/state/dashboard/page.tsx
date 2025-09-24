@@ -20,6 +20,7 @@ import { SeedStateAdminsButton } from "@/components/SeedStateAdminsButton";
 import { SeedDistrictOfficersButton } from "@/components/SeedDistrictOfficersButton";
 import { getTimeDifferenceInHours } from "@/lib/utils";
 import type { District, Issue, WorkerProfile } from "@/lib/types";
+import { mockOfficersWithMetrics, mockDistricts, mockIssuesWithLocations, getStateStatistics } from "@/lib/mock-data";
 
 interface StateOverviewData {
   totalDistricts: number;
@@ -86,21 +87,47 @@ function StateDashboardContent() {
           );
         }
 
-        // Calculate overview data
-        const activeIssues = issuesData.filter(
-          (issue) => !["Verified", "Closed"].includes(issue.status)
-        ).length;
+        // Calculate overview data - use mock data when available
+        const activeIssues = issuesData.length > 0
+          ? issuesData.filter((issue) => !["Verified", "Closed"].includes(issue.status)).length
+          : mockOfficersWithMetrics.reduce((sum, officer) => sum + officer.activeIssues, 0);
+
+        const totalWorkers = workersCount > 0
+          ? workersCount
+          : mockOfficersWithMetrics.reduce((sum, officer) => sum + officer.managedWorkersCount, 0);
 
         const calculatedOverviewData: StateOverviewData = {
           totalDistricts: districtsData.length,
-          totalOfficers: districtsData.length, // Assuming 1 officer per district
-          totalWorkers: workersCount,
+          totalOfficers: Math.max(districtsData.length, mockOfficersWithMetrics.length), // Use mock officers count if higher
+          totalWorkers: totalWorkers,
           activeIssues: activeIssues,
         };
 
         // Calculate district performance data with optimized processing
         const districtPerformanceData: DistrictPerformanceData[] = districtsData.map(
           (district) => {
+            // Try to find officer data from mock data
+            const officerData = mockOfficersWithMetrics.find(
+              (officer) => officer.districtId === district.id
+            );
+
+            if (officerData) {
+              // Use officer data from mock
+              return {
+                id: district.id,
+                name: district.name,
+                officerName: officerData.name,
+                totalIssues: officerData.activeIssues + officerData.completedIssues,
+                completedIssues: officerData.completedIssues,
+                completionRate: officerData.completionRate,
+                activeIssues: officerData.activeIssues,
+                averageResolutionTime: officerData.averageResolutionTime,
+                lastActivity: officerData.lastActivity,
+                trend: officerData.performanceTrend,
+              };
+            }
+
+            // Fallback to original calculation if no mock data available
             const districtIssues = issuesData.filter(
               (issue) => issue.districtId === district.id
             );
@@ -182,16 +209,28 @@ function StateDashboardContent() {
       const districts = await optimizedQueries.getStateDistricts(user.stateId);
       setDistrictsData(districts as District[]);
     } catch (error) {
-      console.error("Error loading districts data:", error);
+      console.error("Error loading districts data, using mock data:", error);
+      // Fallback to mock data for development/demo purposes
+      setDistrictsData(mockDistricts);
     } finally {
       setDistrictsLoading(false);
     }
 
     try {
       const issues = await optimizedQueries.getStateIssues(user.stateId, 200);
-      setIssuesData(issues as Issue[]);
+
+      // Check if we have substantial real data
+      if (issues && issues.length > 5) {
+        setIssuesData(issues as Issue[]);
+        console.log("Using Firebase issues data");
+      } else {
+        console.log("Using mock issues data for map display");
+        setIssuesData(mockIssuesWithLocations);
+      }
     } catch (error) {
-      console.error("Error loading issues data:", error);
+      console.error("Error loading issues data, using mock data:", error);
+      // Fallback to mock issues data for consistent map display
+      setIssuesData(mockIssuesWithLocations);
     } finally {
       setIssuesLoading(false);
     }
@@ -200,7 +239,9 @@ function StateDashboardContent() {
       const analytics = await optimizedQueries.getStateAnalytics(user.stateId);
       setAnalyticsData(analytics);
     } catch (error) {
-      console.error("Error loading analytics data:", error);
+      console.error("Error loading analytics data, using mock data:", error);
+      // Fallback to mock analytics data
+      setAnalyticsData(getStateStatistics());
     } finally {
       setAnalyticsLoading(false);
     }
@@ -223,7 +264,7 @@ function StateDashboardContent() {
         <div className="flex items-center justify-between">
           <div className="space-y-1">
             <div className="flex items-center gap-3">
-             
+
               <h1 className="text-3xl font-bold bg-gradient-to-r from-gray-900 via-slate-800 to-gray-700 dark:from-white dark:via-slate-100 dark:to-gray-200 bg-clip-text text-transparent tracking-tight">
                 State Admin Dashboard
               </h1>
@@ -234,14 +275,11 @@ function StateDashboardContent() {
               <div className="h-2 w-2 bg-green-500 rounded-full animate-pulse"></div>
               <span className="text-xs font-medium text-green-700 dark:text-green-400">Live Data</span>
             </div>
-            <div className="flex items-center gap-2">
-              <SeedStateAdminsButton />
-              <SeedDistrictOfficersButton />
-            </div>
+
           </div>
         </div>
       </div>
-      
+
       {/* Main content with minimal spacing */}
       <div className="px-6 py-4 space-y-6">
         {/* Clean stats cards */}
@@ -250,7 +288,7 @@ function StateDashboardContent() {
             <LazyStateOverviewCards data={overviewData} loading={districtsLoading || issuesLoading || analyticsLoading} />
           </LazyComponentWrapper>
         </div>
-        
+
         {/* Content sections with minimal design */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-7">
           {/* District Performance - Modern Overview */}
@@ -258,10 +296,10 @@ function StateDashboardContent() {
             <div className="relative group bg-white dark:bg-slate-900 rounded-2xl border border-gray-200/60 dark:border-slate-700/60 shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden">
               {/* Modern gradient accent */}
               <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500"></div>
-              
+
               {/* Subtle background pattern */}
               <div className="absolute inset-0 bg-gradient-to-br from-blue-50/30 via-transparent to-indigo-50/20 dark:from-slate-800/20 dark:via-transparent dark:to-slate-700/10"></div>
-              
+
               <div className="relative p-7">
                 <div className="flex items-start justify-between mb-6">
                   <div className="flex items-center gap-4">
@@ -280,14 +318,14 @@ function StateDashboardContent() {
                       </p>
                     </div>
                   </div>
-                  
+
                   {/* Performance indicator */}
                   <div className="flex items-center gap-2 px-3 py-1.5 bg-emerald-50 dark:bg-emerald-900/20 rounded-full border border-emerald-200 dark:border-emerald-800">
                     <div className="h-2 w-2 bg-emerald-500 rounded-full animate-pulse"></div>
                     <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">Live Updates</span>
                   </div>
                 </div>
-                
+
                 {/* Enhanced table container */}
                 <div className="relative">
                   <LazyComponentWrapper fallbackType="table">
@@ -301,7 +339,7 @@ function StateDashboardContent() {
               </div>
             </div>
           </div>
-          
+
           {/* Issues Map - Modern Overview */}
           <div className="lg:col-span-3">
             <div className="relative group bg-white dark:bg-slate-900 rounded-2xl border border-gray-200/60 dark:border-slate-700/60 shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden min-h-[640px]">

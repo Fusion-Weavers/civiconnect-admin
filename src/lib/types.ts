@@ -1,3 +1,14 @@
+// OfficerWithMetrics type for mock and UI
+export interface OfficerWithMetrics extends User {
+  district: District;
+  managedWorkersCount: number;
+  activeIssues: number;
+  completedIssues: number;
+  completionRate: number;
+  averageResolutionTime: number; // in hours
+  lastActivity: Date;
+  performanceTrend: "up" | "down" | "stable";
+}
 // New simplified role structure
 export type UserRole = "state_admin" | "district_officer";
 

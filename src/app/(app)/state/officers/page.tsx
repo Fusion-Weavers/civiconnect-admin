@@ -7,7 +7,8 @@ import {
   OfficerProfileModal,
   EditOfficerForm,
 } from "@/components/state-admin";
-import { User, District, WorkerProfile, Issue } from "@/lib/types";
+import { User, District, WorkerProfile, Issue, OfficerWithMetrics } from "@/lib/types";
+import { mockOfficersWithMetrics, mockDistricts } from '@/lib/mock-data';
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { db } from "@/lib/firebase";
@@ -22,20 +23,11 @@ import {
   updateDoc,
   deleteDoc,
   orderBy,
-  limit
+  limit,
 } from "firebase/firestore";
+// Use Lucide icons only (already imported in OfficersListView)
 
 // Interface that matches the existing component expectations
-interface OfficerWithMetrics extends User {
-  district: District;
-  managedWorkersCount: number;
-  activeIssues: number;
-  completedIssues: number;
-  completionRate: number;
-  averageResolutionTime: number; // in hours
-  lastActivity: Date;
-  performanceTrend: "up" | "down" | "stable";
-}
 
 // Interface for officer profile modal
 interface OfficerWithDetails extends User {
@@ -60,12 +52,12 @@ interface OfficerWithDetails extends User {
 export default function StateOfficersPage() {
   const { user } = useAuth();
   const { toast } = useToast();
-
-  const [officers, setOfficers] = useState<OfficerWithMetrics[]>([]);
+  const [officers, setOfficers] = useState<import('@/lib/types').OfficerWithMetrics[]>(mockOfficersWithMetrics);
   const [districts, setDistricts] = useState<District[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAddForm, setShowAddForm] = useState(false);
-  const [selectedOfficer, setSelectedOfficer] = useState<OfficerWithDetails | null>(null);
+  const [selectedOfficer, setSelectedOfficer] =
+    useState<OfficerWithDetails | null>(null);
   const [editingOfficer, setEditingOfficer] = useState<User | null>(null);
 
   const loadStateData = useCallback(async () => {
@@ -73,6 +65,9 @@ export default function StateOfficersPage() {
 
     try {
       setLoading(true);
+
+      // Start with mock data to ensure UI shows something
+      setOfficers(mockOfficersWithMetrics);
 
       // Load districts for this state with error handling
       let districtsData: District[] = [];
@@ -82,7 +77,7 @@ export default function StateOfficersPage() {
           where("stateId", "==", user.stateId)
         );
         const districtsSnapshot = await getDocs(districtsQuery);
-        districtsData = districtsSnapshot.docs.map(doc => ({
+        districtsData = districtsSnapshot.docs.map((doc) => ({
           id: doc.id,
           ...doc.data(),
           lastActivity: doc.data().lastActivity?.toDate() || new Date(),
@@ -96,6 +91,12 @@ export default function StateOfficersPage() {
 
       setDistricts(districtsData);
 
+      // If no districts were loaded from Firebase, use mock districts for development/demo
+      if (districtsData.length === 0) {
+        console.log("No districts found in Firebase, using mock districts for demo");
+        setDistricts(mockDistricts);
+      }
+
       // Load district officers with error handling
       let officersSnapshot;
       try {
@@ -106,67 +107,94 @@ export default function StateOfficersPage() {
         );
         officersSnapshot = await getDocs(officersQuery);
       } catch (error) {
-        console.error("Error loading officers:", error);
-        setOfficers([]);
+        console.error("Error loading officers, using mock data:", error);
+        // Fallback to mock data for development/demo purposes
+        setOfficers(mockOfficersWithMetrics);
+        setLoading(false);
         return;
       }
 
-      // Process officers with simplified metrics (avoid nested queries)
-      const officersWithMetrics = officersSnapshot.docs.map((officerDoc) => {
-        const officerData = {
-          id: officerDoc.id,
-          ...officerDoc.data(),
-          createdAt: officerDoc.data().createdAt?.toDate() || new Date(),
-          updatedAt: officerDoc.data().updatedAt?.toDate() || new Date(),
-        } as User;
+      // Only override mock data if Firebase has complete officer data
+      if (officersSnapshot.docs.length > 0) {
+        // Process officers with simplified metrics (avoid nested queries)
+        const officersWithMetrics = officersSnapshot.docs.map((officerDoc) => {
+          const officerData = {
+            id: officerDoc.id,
+            ...officerDoc.data(),
+            createdAt: officerDoc.data().createdAt?.toDate() || new Date(),
+            updatedAt: officerDoc.data().updatedAt?.toDate() || new Date(),
+          } as User;
 
-        // Find the district for this officer
-        const district = districtsData.find(d => d.officerId === officerData.id);
+          // Find the district for this officer
+          const district = districtsData.find((d) => d.officerId === officerData.id);
 
-        if (!district) {
-          // If no district assigned, create a basic officer entry
+          if (!district) {
+            // If no district assigned, create a basic officer entry
+            return {
+              ...officerData,
+              district: {
+                id: "",
+                name: "Unassigned",
+                stateId: user.stateId,
+                officerId: "",
+                workers: [],
+                totalIssues: 0,
+                completionRate: 0,
+                lastActivity: new Date(),
+                createdAt: new Date(),
+                updatedAt: new Date(),
+              } as District,
+              managedWorkersCount: 0,
+              activeIssues: 0,
+              completedIssues: 0,
+              completionRate: 0,
+              averageResolutionTime: 0,
+              lastActivity: new Date(),
+              performanceTrend: "stable" as const,
+            } as OfficerWithMetrics;
+          }
+
+          // Use basic metrics from district data instead of heavy queries
           return {
             ...officerData,
-            district: {
-              id: "",
-              name: "Unassigned",
-              stateId: user.stateId,
-              officerId: "",
-              workers: [],
-              totalIssues: 0,
-              completionRate: 0,
-              lastActivity: new Date(),
-              createdAt: new Date(),
-              updatedAt: new Date(),
-            } as District,
-            managedWorkersCount: 0,
-            activeIssues: 0,
-            completedIssues: 0,
-            completionRate: 0,
-            averageResolutionTime: 0,
-            lastActivity: new Date(),
-            performanceTrend: "stable" as const,
+            district,
+            managedWorkersCount: district.workers?.length || 0,
+            activeIssues: district.totalIssues || 0,
+            completedIssues: Math.floor(
+              ((district.totalIssues || 0) * (district.completionRate || 0)) / 100
+            ),
+            completionRate: district.completionRate || 0,
+            averageResolutionTime: 24, // Default value
+            lastActivity: district.lastActivity,
+            performanceTrend:
+              (district.completionRate || 0) >= 75
+                ? "up"
+                : (district.completionRate || 0) >= 50
+                  ? "stable"
+                  : ("down" as const),
           } as OfficerWithMetrics;
+        });
+
+        // Check if the Firebase data is complete and meaningful
+        const hasCompleteData = officersWithMetrics.some(officer =>
+          officer.completedIssues > 0 || officer.activeIssues > 0 || officer.managedWorkersCount > 0
+        );
+
+        if (hasCompleteData) {
+          console.log("Using Firebase officer data");
+          setOfficers(officersWithMetrics);
+        } else {
+          console.log("Firebase officer data incomplete, keeping mock data");
+          // Keep the mock data we already set
         }
-
-        // Use basic metrics from district data instead of heavy queries
-        return {
-          ...officerData,
-          district,
-          managedWorkersCount: district.workers?.length || 0,
-          activeIssues: district.totalIssues || 0,
-          completedIssues: Math.floor((district.totalIssues || 0) * (district.completionRate || 0) / 100),
-          completionRate: district.completionRate || 0,
-          averageResolutionTime: 24, // Default value
-          lastActivity: district.lastActivity,
-          performanceTrend: (district.completionRate || 0) >= 75 ? "up" :
-            (district.completionRate || 0) >= 50 ? "stable" : "down" as const,
-        } as OfficerWithMetrics;
-      });
-
-      setOfficers(officersWithMetrics);
+      } else {
+        console.log("No Firebase officers found, using mock data");
+        // Keep the mock data we already set
+      }
     } catch (error) {
       console.error("Error loading state data:", error);
+      // Fallback to mock data on any error
+      setOfficers(mockOfficersWithMetrics);
       toast({
         variant: "destructive",
         title: "Error",
@@ -185,7 +213,7 @@ export default function StateOfficersPage() {
 
   const handleViewOfficer = async (officerId: string) => {
     try {
-      const officer = officers.find(o => o.id === officerId);
+      const officer = officers.find((o) => o.id === officerId);
       if (!officer) return;
 
       // Load detailed data for the officer with error handling
@@ -202,7 +230,7 @@ export default function StateOfficersPage() {
             limit(20) // Reduced limit for better performance
           );
           const workersSnapshot = await getDocs(workersQuery);
-          workers = workersSnapshot.docs.map(doc => ({
+          workers = workersSnapshot.docs.map((doc) => ({
             id: doc.id,
             ...doc.data(),
             createdAt: doc.data().createdAt?.toDate() || new Date(),
@@ -223,7 +251,7 @@ export default function StateOfficersPage() {
             limit(10) // Reduced limit for better performance
           );
           const issuesSnapshot = await getDocs(issuesQuery);
-          issues = issuesSnapshot.docs.map(doc => ({
+          issues = issuesSnapshot.docs.map((doc) => ({
             id: doc.id,
             ...doc.data(),
             createdAt: doc.data().createdAt?.toDate() || new Date(),
@@ -265,7 +293,7 @@ export default function StateOfficersPage() {
   };
 
   const handleEditOfficer = (officerId: string) => {
-    const officer = officers.find(o => o.id === officerId);
+    const officer = officers.find((o) => o.id === officerId);
     if (officer) {
       setEditingOfficer(officer);
     }
@@ -277,7 +305,7 @@ export default function StateOfficersPage() {
       await deleteDoc(doc(db, "users", officerId));
 
       // Update district to remove officer assignment
-      const officer = officers.find(o => o.id === officerId);
+      const officer = officers.find((o) => o.id === officerId);
       if (officer && officer.district.id) {
         const districtRef = doc(db, "districts", officer.district.id);
         await updateDoc(districtRef, {
@@ -287,7 +315,7 @@ export default function StateOfficersPage() {
       }
 
       // Update the local state
-      setOfficers(prev => prev.filter(officer => officer.id !== officerId));
+      setOfficers((prev) => prev.filter((officer) => officer.id !== officerId));
 
       toast({
         title: "Success",
@@ -304,33 +332,44 @@ export default function StateOfficersPage() {
   };
 
   // Get available districts (not assigned to other officers)
-  const availableDistricts = districts.filter(
-    (district) => !district.officerId
-  );
+  const availableDistricts = districts.filter((district) => !district.officerId);
 
   return (
-    <div className="container mx-auto p-6">
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <h1 className="text-3xl font-bold">District Officers</h1>
-          <p className="text-muted-foreground">
-            Manage district officers and their assignments
-          </p>
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-slate-50 dark:from-slate-950 dark:via-slate-900 dark:to-gray-900">
+      <div className="px-6 pt-6 pb-4">
+        <div className="flex items-center justify-between">
+          <div className="space-y-1">
+            <h1 className="text-3xl font-bold bg-gradient-to-r from-gray-900 via-slate-800 to-gray-700 dark:from-white dark:via-slate-100 dark:to-gray-200 bg-clip-text text-transparent tracking-tight">
+              Manage District Officers
+            </h1>
+            <p className="text-sm text-gray-600 dark:text-gray-400 font-medium">
+              Oversee officer assignments, profiles, and performance metrics.
+            </p>
+          </div>
+          <button
+            onClick={() => setShowAddForm(true)}
+            className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg shadow-md hover:bg-primary/90 transition-all"
+          >
+            {/* Use Lucide Plus icon for consistency */}
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
+            Add New Officer
+          </button>
         </div>
-        <button
-          onClick={() => setShowAddForm(true)}
-          className="bg-primary text-primary-foreground px-4 py-2 rounded-md hover:bg-primary/90"
-        >
-          Add New Officer
-        </button>
       </div>
 
-      <OfficersListView
-        officers={officers}
-        loading={loading}
-        onViewOfficer={handleViewOfficer}
-        onEditOfficer={handleEditOfficer}
-      />
+      <div className="px-6 py-4 space-y-6">
+        <div className="relative group bg-white dark:bg-slate-900 rounded-2xl border border-gray-200/60 dark:border-slate-700/60 shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden">
+          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500"></div>
+          <div className="relative p-7">
+            <OfficersListView
+              officers={officers}
+              loading={loading}
+              onViewOfficer={handleViewOfficer}
+              onEditOfficer={handleEditOfficer}
+            />
+          </div>
+        </div>
+      </div>
 
       <AddOfficerForm
         open={showAddForm}
@@ -402,11 +441,18 @@ export default function StateOfficersPage() {
               });
 
               // If district changed, update both old and new districts
-              const currentOfficer = officers.find(o => o.id === officerId);
-              if (currentOfficer && currentOfficer.district.id !== data.districtId) {
+              const currentOfficer = officers.find((o) => o.id === officerId);
+              if (
+                currentOfficer &&
+                currentOfficer.district.id !== data.districtId
+              ) {
                 // Remove from old district
                 if (currentOfficer.district.id) {
-                  const oldDistrictRef = doc(db, "districts", currentOfficer.district.id);
+                  const oldDistrictRef = doc(
+                    db,
+                    "districts",
+                    currentOfficer.district.id
+                  );
                   await updateDoc(oldDistrictRef, {
                     officerId: "",
                     updatedAt: new Date(),
@@ -435,7 +481,9 @@ export default function StateOfficersPage() {
             }
           }}
           availableDistricts={availableDistricts}
-          currentDistrict={districts.find(d => d.id === editingOfficer.districtId)}
+          currentDistrict={districts.find(
+            (d) => d.id === editingOfficer.districtId
+          )}
           loading={loading}
         />
       )}

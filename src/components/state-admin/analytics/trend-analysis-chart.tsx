@@ -266,10 +266,10 @@ export function TrendAnalysisChart({ data }: TrendAnalysisChartProps) {
   };
 
   return (
-    <Card>
+    <Card className="w-full">
       <CardHeader>
         <div className="flex items-center justify-between">
-          <CardTitle className="flex items-center gap-2">
+          <CardTitle className="flex items-center gap-2 text-lg">
             <Calendar className="h-5 w-5" />
             Trend Analysis
           </CardTitle>
@@ -298,11 +298,11 @@ export function TrendAnalysisChart({ data }: TrendAnalysisChartProps) {
           </div>
         </div>
       </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent className="space-y-6 w-full">
         {/* Trend Indicators */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-            <div>
+            <div className="min-w-0 flex-1">
               <div className="text-sm font-medium">Issues Resolved</div>
               <div className="text-xs text-muted-foreground">
                 Trend over period
@@ -318,7 +318,7 @@ export function TrendAnalysisChart({ data }: TrendAnalysisChartProps) {
           </div>
 
           <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-            <div>
+            <div className="min-w-0 flex-1">
               <div className="text-sm font-medium">Resolution Time</div>
               <div className="text-xs text-muted-foreground">
                 Efficiency trend
@@ -346,7 +346,7 @@ export function TrendAnalysisChart({ data }: TrendAnalysisChartProps) {
           </div>
 
           <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-            <div>
+            <div className="min-w-0 flex-1">
               <div className="text-sm font-medium">Worker Productivity</div>
               <div className="text-xs text-muted-foreground">
                 Performance trend
@@ -363,16 +363,18 @@ export function TrendAnalysisChart({ data }: TrendAnalysisChartProps) {
         </div>
 
         {/* Main Chart */}
-        <ChartContainer config={chartConfig} className="h-80">
-          <ResponsiveContainer width="100%" height="100%">
-            {renderChart()}
-          </ResponsiveContainer>
-        </ChartContainer>
+        <div className="w-full">
+          <ChartContainer config={chartConfig} className="h-72 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              {renderChart()}
+            </ResponsiveContainer>
+          </ChartContainer>
+        </div>
 
-        {/* Key Insights */}
-        <div className="space-y-3">
+        {/* Key Insights - Compact */}
+        <div className="space-y-3 w-full">
           <h3 className="text-lg font-semibold">Key Insights</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4">
             <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
               <div className="text-sm font-medium text-blue-800 dark:text-blue-200 mb-2">
                 Performance Summary

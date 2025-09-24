@@ -86,169 +86,168 @@ export function DistrictComparisonChart({
   };
 
   return (
-    <Card>
+    <Card className="w-full">
       <CardHeader>
-        <CardTitle>District Performance Comparison</CardTitle>
+        <CardTitle className="text-lg">District Performance Comparison</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-6">
-        {/* District Rankings Table */}
-        <div className="space-y-3">
-          <h3 className="text-lg font-semibold">District Rankings</h3>
-          <div className="space-y-2">
-            {rankingData.map((district) => (
-              <div
-                key={district.districtId}
-                className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center w-8 h-8 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-full text-sm font-semibold">
-                    {district.rank}
-                  </div>
-                  <div>
-                    <div className="font-medium">{district.districtName}</div>
-                    <div className="text-sm text-muted-foreground">
-                      {district.workerCount} workers • {district.issuesResolved}{" "}
-                      resolved
+      <CardContent className="space-y-6 w-full">
+        {/* Grid Layout for better space utilization */}
+        <div className="grid grid-cols-1 gap-6">
+          {/* District Rankings Table */}
+          <div className="space-y-3 w-full">
+            <h3 className="text-lg font-semibold">District Rankings</h3>
+            <div className="space-y-2 max-h-64 overflow-y-auto">
+              {rankingData.map((district) => (
+                <div
+                  key={district.districtId}
+                  className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                >
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                    <div className="flex items-center justify-center w-8 h-8 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-full text-sm font-semibold flex-shrink-0">
+                      {district.rank}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="font-medium truncate">{district.districtName}</div>
+                      <div className="text-sm text-muted-foreground truncate">
+                        {district.workerCount} workers • {district.issuesResolved} resolved
+                      </div>
                     </div>
                   </div>
+                  <div className="flex items-center gap-2 flex-shrink-0 ml-2">
+                    <Badge
+                      variant="outline"
+                      className={getTrendColor(district.trend)}
+                    >
+                      {getTrendIcon(district.trend)}
+                      {district.completionRate.toFixed(1)}%
+                    </Badge>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Badge
-                    variant="outline"
-                    className={getTrendColor(district.trend)}
+              ))}
+            </div>
+          </div>
+
+          {/* Performance Radar Chart */}
+          <div className="space-y-3 w-full">
+            <h3 className="text-lg font-semibold">Multi-Dimensional Performance</h3>
+            <div className="w-full">
+              <ChartContainer config={chartConfig} className="h-72 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <RadarChart
+                    data={radarData}
+                    margin={{ top: 20, right: 30, bottom: 20, left: 30 }}
                   >
-                    {getTrendIcon(district.trend)}
-                    {district.completionRate.toFixed(1)}%
-                  </Badge>
-                </div>
-              </div>
-            ))}
+                    <PolarGrid />
+                    <PolarAngleAxis dataKey="district" tick={{ fontSize: 10 }} />
+                    <PolarRadiusAxis
+                      angle={90}
+                      domain={[0, 100]}
+                      tick={{ fontSize: 8 }}
+                      tickCount={5}
+                    />
+                    <Radar
+                      name="Completion Rate"
+                      dataKey="completionRate"
+                      stroke="#10b981"
+                      fill="#10b981"
+                      fillOpacity={0.1}
+                      strokeWidth={2}
+                    />
+                    <Radar
+                      name="Productivity"
+                      dataKey="productivity"
+                      stroke="#3b82f6"
+                      fill="#3b82f6"
+                      fillOpacity={0.1}
+                      strokeWidth={2}
+                    />
+                    <Radar
+                      name="Efficiency"
+                      dataKey="efficiency"
+                      stroke="#f59e0b"
+                      fill="#f59e0b"
+                      fillOpacity={0.1}
+                      strokeWidth={2}
+                    />
+                    <Legend wrapperStyle={{ fontSize: '11px' }} />
+                    <Tooltip
+                      content={({ active, payload, label }) => {
+                        if (active && payload && payload.length) {
+                          return (
+                            <div className="bg-white dark:bg-slate-800 border rounded-lg shadow-lg p-3">
+                              <p className="font-medium">{label}</p>
+                              {payload.map((entry, index) => (
+                                <p
+                                  key={index}
+                                  className="text-sm"
+                                  style={{ color: entry.color }}
+                                >
+                                  {entry.name}: {typeof entry.value === 'number' ? entry.value.toFixed(1) : entry.value}
+                                  {entry.name === "Completion Rate" && "%"}
+                                </p>
+                              ))}
+                            </div>
+                          );
+                        }
+                        return null;
+                      }}
+                    />
+                  </RadarChart>
+                </ResponsiveContainer>
+              </ChartContainer>
+            </div>
           </div>
         </div>
 
-        {/* Performance Radar Chart */}
-        <div className="space-y-3">
-          <h3 className="text-lg font-semibold">
-            Multi-Dimensional Performance
-          </h3>
-          <ChartContainer config={chartConfig} className="h-80">
-            <ResponsiveContainer width="100%" height="100%">
-              <RadarChart
-                data={radarData}
-                margin={{ top: 20, right: 80, bottom: 20, left: 80 }}
-              >
-                <PolarGrid />
-                <PolarAngleAxis dataKey="district" tick={{ fontSize: 12 }} />
-                <PolarRadiusAxis
-                  angle={90}
-                  domain={[0, 100]}
-                  tick={{ fontSize: 10 }}
-                  tickCount={5}
-                />
-                <Radar
-                  name="Completion Rate"
-                  dataKey="completionRate"
-                  stroke="#10b981"
-                  fill="#10b981"
-                  fillOpacity={0.1}
-                  strokeWidth={2}
-                />
-                <Radar
-                  name="Productivity"
-                  dataKey="productivity"
-                  stroke="#3b82f6"
-                  fill="#3b82f6"
-                  fillOpacity={0.1}
-                  strokeWidth={2}
-                />
-                <Radar
-                  name="Efficiency"
-                  dataKey="efficiency"
-                  stroke="#f59e0b"
-                  fill="#f59e0b"
-                  fillOpacity={0.1}
-                  strokeWidth={2}
-                />
-                <Legend />
-                <Tooltip
-                  content={({ active, payload, label }) => {
-                    if (active && payload && payload.length) {
-                      return (
-                        <div className="bg-white dark:bg-slate-800 border rounded-lg shadow-lg p-3">
-                          <p className="font-medium">{label}</p>
-                          {payload.map((entry, index) => (
-                            <p
-                              key={index}
-                              className="text-sm"
-                              style={{ color: entry.color }}
-                            >
-                              {entry.name}: {typeof entry.value === 'number' ? entry.value.toFixed(1) : entry.value}
-                              {entry.name === "Completion Rate" && "%"}
-                            </p>
-                          ))}
-                        </div>
-                      );
-                    }
-                    return null;
-                  }}
-                />
-              </RadarChart>
-            </ResponsiveContainer>
-          </ChartContainer>
-        </div>
-
-        {/* Detailed Metrics Comparison */}
-        <div className="space-y-3">
+        {/* Detailed Metrics Comparison - Compact */}
+        <div className="space-y-3 w-full">
           <h3 className="text-lg font-semibold">Detailed Metrics</h3>
-          <ChartContainer config={chartConfig} className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={districtMetrics}
-                margin={{ top: 20, right: 30, left: 20, bottom: 60 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis
-                  dataKey="districtName"
-                  tick={{ fontSize: 12 }}
-                  angle={-45}
-                  textAnchor="end"
-                  height={80}
-                />
-                <YAxis />
-                <Tooltip
-                  content={({ active, payload, label }) => {
-                    if (active && payload && payload.length) {
-                      const data = payload[0].payload;
-                      return (
-                        <div className="bg-white dark:bg-slate-800 border rounded-lg shadow-lg p-3">
-                          <p className="font-medium">{label}</p>
-                          <div className="space-y-1 text-sm">
-                            <p>
-                              Completion Rate: {data.completionRate.toFixed(1)}%
-                            </p>
-                            <p>Issues Resolved: {data.issuesResolved}</p>
-                            <p>
-                              Avg Resolution:{" "}
-                              {data.averageResolutionTime.toFixed(1)}h
-                            </p>
-                            <p>Workers: {data.workerCount}</p>
-                            <p>Productivity: {data.productivity.toFixed(1)}</p>
+          <div className="w-full">
+            <ChartContainer config={chartConfig} className="h-48 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={districtMetrics}
+                  margin={{ top: 20, right: 20, left: 20, bottom: 40 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis
+                    dataKey="districtName"
+                    tick={{ fontSize: 10 }}
+                    angle={-45}
+                    textAnchor="end"
+                    height={60}
+                  />
+                  <YAxis tick={{ fontSize: 10 }} />
+                  <Tooltip
+                    content={({ active, payload, label }) => {
+                      if (active && payload && payload.length) {
+                        const data = payload[0].payload;
+                        return (
+                          <div className="bg-white dark:bg-slate-800 border rounded-lg shadow-lg p-3">
+                            <p className="font-medium">{label}</p>
+                            <div className="space-y-1 text-sm">
+                              <p>Completion Rate: {data.completionRate.toFixed(1)}%</p>
+                              <p>Issues Resolved: {data.issuesResolved}</p>
+                              <p>Avg Resolution: {data.averageResolutionTime.toFixed(1)}h</p>
+                              <p>Workers: {data.workerCount}</p>
+                              <p>Productivity: {data.productivity.toFixed(1)}</p>
+                            </div>
                           </div>
-                        </div>
-                      );
-                    }
-                    return null;
-                  }}
-                />
-                <Bar
-                  dataKey="completionRate"
-                  fill="#10b981"
-                  name="Completion Rate (%)"
-                  radius={[4, 4, 0, 0]}
-                />
-              </BarChart>
-            </ResponsiveContainer>
-          </ChartContainer>
+                        );
+                      }
+                      return null;
+                    }}
+                  />
+                  <Bar
+                    dataKey="completionRate"
+                    fill="#10b981"
+                    name="Completion Rate (%)"
+                    radius={[4, 4, 0, 0]}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </ChartContainer>
+          </div>
         </div>
 
         {/* Performance Insights */}
