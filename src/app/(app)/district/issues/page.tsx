@@ -14,6 +14,7 @@ import {
 import { Issue, WorkerProfile, IssuePriority, IssueStatus } from "@/lib/types";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DistrictDataService } from "@/lib/district-data-service";
+import { ReportMigrationButton } from "@/components/report-migration-button";
 
 export default function DistrictIssuesPage() {
   const { user, role, loading } = useAuth();
@@ -549,11 +550,25 @@ export default function DistrictIssuesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">Issue Management</h1>
-        <p className="text-muted-foreground">
-          Manage citizen reports, assign tasks, and verify completed work
-        </p>
+      <div className="flex justify-between items-start">
+        <div>
+          <h1 className="text-3xl font-bold">Issue Management</h1>
+          <p className="text-muted-foreground">
+            Manage citizen reports, assign tasks, and verify completed work
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <ReportMigrationButton
+            districtId={user?.districtId}
+            onMigrationComplete={() => {
+              toast({
+                title: "Migration Complete",
+                description: "Reports have been migrated. Refreshing page...",
+              });
+              setTimeout(() => window.location.reload(), 1500);
+            }}
+          />
+        </div>
       </div>
 
       <Tabs defaultValue="new-reports" className="space-y-6">
