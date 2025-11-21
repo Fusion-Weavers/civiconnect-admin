@@ -43,3 +43,8 @@ next-env.d.ts
 # firebase
 firebase-debug.log
 firestore-debug.log
+
+# environment files (do not commit secrets)
+.env
+.env.*
+!.env.example

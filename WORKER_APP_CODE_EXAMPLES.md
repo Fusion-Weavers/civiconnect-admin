@@ -9,15 +9,15 @@ import { getFirestore } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 import { getAuth } from 'firebase/auth';
 
-// Use the EXACT same Firebase config as the admin dashboard
+// Use the SAME env-based Firebase config as the admin dashboard
 const firebaseConfig = {
-  apiKey: "AIzaSyC5QO4bmKtPAcdC6kOPVJXfx41AT4Lvmrc",
-  authDomain: "civic-report-35938.firebaseapp.com",
-  projectId: "civic-report-35938",
-  storageBucket: "civic-report-35938.firebasestorage.app",
-  messagingSenderId: "775694316768",
-  appId: "1:775694316768:web:672e202b7f1d4ad3f44c85",
-  measurementId: "G-9F0W90VFEN"
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+  measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
 };
 
 const app = initializeApp(firebaseConfig);

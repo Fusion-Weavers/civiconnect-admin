@@ -148,15 +148,22 @@ A comprehensive municipal issue tracking and resolution platform built with Next
    npm install
    ```
 
-3. **Configure Firebase**
-   - Update `src/lib/firebase.ts` with your Firebase configuration
-   - Enable Authentication and Firestore in your Firebase console
+3. **Configure Firebase (env-based)**
+  - Enable Authentication, Firestore, and Storage in your Firebase console
+  - Create a `.env.local` file in the project root and set the following:
+  ```bash
+  NEXT_PUBLIC_FIREBASE_API_KEY=your_firebase_api_key
+  NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your-project.firebaseapp.com
+  NEXT_PUBLIC_FIREBASE_PROJECT_ID=your-project-id
+  NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=your-project-id.firebasestorage.app
+  NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
+  NEXT_PUBLIC_FIREBASE_APP_ID=your_app_id
+  # Optional
+  NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID=your_measurement_id
 
-4. **Set up environment variables**
-   ```bash
-   # Create .env.local file
-   GEMINI_API_KEY=your_google_ai_api_key
-   ```
+  # Server-only (used in AI flow)
+  GEMINI_API_KEY=your_google_ai_api_key
+  ```
 
 5. **Run the development server**
    ```bash
